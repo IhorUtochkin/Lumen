@@ -47,6 +47,38 @@
     <string name="cd_mark_done">Mark %1$s as done</string>
 
     <string name="title_new_habit">New habit</string>
+    <string name="title_edit_habit">Edit habit</string>
     <string name="title_habit">Habit</string>
     <string name="title_check_in">Check in</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="cd_close">Close</string>
+
+    <string name="field_habit_name">Habit name</string>
+    <string name="field_habit_name_hint">Short and clear, e.g. \"Walk 8,000 steps\"</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_amount_hint">Per day</string>
+    <string name="field_unit">Unit</string>
+    <string name="field_unit_hint">e.g. steps, pages</string>
+    <string name="form_icon">Icon</string>
+    <string name="form_category">Category</string>
+    <string name="form_daily_target">Daily target</string>
+    <string name="form_repeat_on">Repeat on</string>
+    <string name="form_remind_me">Remind me</string>
+    <string name="form_remind_me_on">Lumi nudges you at %1$s</string>
+    <string name="form_remind_me_off">No nudges for this habit</string>
+    <string name="error_name_required">Habit name is required</string>
+    <string name="error_target_invalid">Enter 1 or more</string>
+    <string name="error_days_required">Pick at least one day</string>
+
+    <string name="icon_water">Water</string>
+    <string name="icon_walk">Walk</string>
+    <string name="icon_sleep">Sleep</string>
+    <string name="icon_mindfulness">Mindfulness</string>
+    <string name="icon_reading">Reading</string>
+    <string name="icon_workout">Workout</string>
+    <string name="category_health">Health</string>
+    <string name="category_fitness">Fitness</string>
+    <string name="category_mind">Mind</string>
+    <string name="category_sleep">Sleep</string>
 </resources>
