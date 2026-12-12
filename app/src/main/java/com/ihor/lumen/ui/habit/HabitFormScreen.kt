@@ -1,6 +1,5 @@
 package com.ihor.lumen.ui.habit
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -51,8 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -72,13 +69,14 @@ import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.currentLocale
 import com.ihor.lumen.ui.components.drawableRes
+import com.ihor.lumen.ui.components.formatTime
 import com.ihor.lumen.ui.components.labelRes
+import com.ihor.lumen.ui.components.weekStartingOn
 import java.time.DayOfWeek
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.time.temporal.WeekFields
 
 @Composable
 fun HabitFormScreen(
@@ -385,11 +383,8 @@ private fun CategoryPicker(selected: HabitCategory, onSelect: (HabitCategory) ->
 
 @Composable
 private fun DayPicker(selected: Set<DayOfWeek>, showError: Boolean, onToggle: (DayOfWeek) -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
-    val days = remember(locale) {
-        val first = WeekFields.of(locale).firstDayOfWeek
-        List(7) { first.plus(it.toLong()) }
-    }
+    val locale = currentLocale()
+    val days = remember(locale) { weekStartingOn(locale) }
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -487,15 +482,4 @@ private fun ReminderCard(enabled: Boolean, time: LocalTime, onChange: (Boolean) 
             )
         }
     }
-}
-
-@Composable
-private fun formatTime(time: LocalTime): String {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val is24Hour = DateFormat.is24HourFormat(context)
-    val formatter = remember(locale, is24Hour) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm"), locale)
-    }
-    return time.format(formatter)
 }

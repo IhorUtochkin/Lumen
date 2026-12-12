@@ -81,4 +81,47 @@
     <string name="category_fitness">Fitness</string>
     <string name="category_mind">Mind</string>
     <string name="category_sleep">Sleep</string>
+
+    <string name="detail_target">%1$s %2$s a day</string>
+    <plurals name="detail_target_times">
+        <item quantity="one">Once a day</item>
+        <item quantity="other">%1$s times a day</item>
+    </plurals>
+    <string name="detail_every_day">Every day</string>
+    <string name="detail_weekdays">Weekdays</string>
+    <string name="detail_weekends">Weekends</string>
+    <string name="detail_schedule_reminder">%1$s · reminder at %2$s</string>
+    <string name="stat_current_streak">Current streak</string>
+    <string name="stat_best_streak">Best streak</string>
+    <string name="stat_last_30_days">Last 30 days</string>
+    <string name="detail_recent_check_ins">Recent check-ins</string>
+    <string name="detail_no_check_ins">No check-ins yet. Tick it off on Today or check in with a photo.</string>
+    <string name="check_in_today">Today · %1$s</string>
+    <string name="check_in_yesterday">Yesterday · %1$s</string>
+    <string name="check_in_on">%1$s · %2$s</string>
+    <string name="check_in_done">Done</string>
+    <string name="check_in_amount">%1$s %2$s</string>
+    <string name="check_in_with_note">%1$s · “%2$s”</string>
+    <string name="cd_check_in_photo">Photo</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="calendar_day_done">%1$s, done</string>
+    <string name="calendar_day_missed">%1$s, missed</string>
+    <string name="calendar_day_today">%1$s, today</string>
+    <string name="action_check_in_photo">Check in with photo</string>
+    <string name="action_check_in">Check in</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="delete_title">Delete “%1$s”?</string>
+    <string name="delete_body">This removes the habit, including all check-ins and photos.</string>
+    <plurals name="delete_body_streak">
+        <item quantity="one">This removes the habit and its %d-day streak, including all check-ins and photos.</item>
+        <item quantity="other">This removes the habit and its %d-day streak, including all check-ins and photos.</item>
+    </plurals>
+
+    <string name="mood_awful">Awful</string>
+    <string name="mood_bad">Bad</string>
+    <string name="mood_okay">Okay</string>
+    <string name="mood_good">Good</string>
+    <string name="mood_great">Great</string>
 </resources>

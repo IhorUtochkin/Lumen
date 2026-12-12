@@ -45,7 +45,8 @@ fun LumenNavHost(
             val habitId = entry.toRoute<HabitDetailRoute>().habitId
             HabitDetailScreen(
                 onBack = dropUnlessResumed { navController.navigateUp() },
-                onEdit = dropUnlessResumed { navController.navigate(EditHabitRoute(habitId)) }
+                onEdit = dropUnlessResumed { navController.navigate(EditHabitRoute(habitId)) },
+                onCheckIn = dropUnlessResumed { navController.navigate(CheckInRoute(habitId)) }
             )
         }
         composable<CheckInRoute> {
