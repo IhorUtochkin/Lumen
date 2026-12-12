@@ -199,7 +199,9 @@ private fun HabitList(
         if (showProgressCard) {
             item(key = "progress") { TodayProgressCard(state = state, compact = false) }
         }
-        item(key = "header") { HabitsHeader(state) }
+        if (state.habits.isNotEmpty()) {
+            item(key = "header") { HabitsHeader(state) }
+        }
         items(state.habits, key = { it.habit.id }) { item ->
             HabitCard(
                 item = item,
