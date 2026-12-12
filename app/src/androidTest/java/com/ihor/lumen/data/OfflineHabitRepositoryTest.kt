@@ -1,0 +1,134 @@
+package com.ihor.lumen.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ihor.lumen.data.local.LumenDatabase
+import com.ihor.lumen.data.model.CheckIn
+import com.ihor.lumen.data.model.Habit
+import com.ihor.lumen.data.model.HabitCategory
+import com.ihor.lumen.data.model.HabitIcon
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Instant
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+class OfflineHabitRepositoryTest {
+
+    private lateinit var database: LumenDatabase
+    private lateinit var repository: HabitRepository
+
+    private val today = LocalDate.of(2026, 12, 12)
+
+    private val water = Habit(
+        name = "Drink water",
+        icon = HabitIcon.WATER,
+        category = HabitCategory.HEALTH,
+        dailyTarget = 8,
+        unit = "glasses",
+        createdOn = today.minusDays(30)
+    )
+
+    private fun checkIn(habitId: Long, daysAgo: Long, amount: Int, hour: Int = 20) = CheckIn(
+        habitId = habitId,
+        date = today.minusDays(daysAgo),
+        loggedAt = Instant.parse("2026-12-12T%02d:00:00Z".format(hour)).minusSeconds(daysAgo * 86_400),
+        amount = amount
+    )
+
+    @Before
+    fun createRepository() {
+        database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            LumenDatabase::class.java
+        ).build()
+        repository = OfflineHabitRepository(database.habitDao(), database.checkInDao())
+    }
+
+    @After
+    fun closeDatabase() {
+        database.close()
+    }
+
+    @Test
+    fun habitsWithStats_reportTodayProgressAndStreak() = runTest {
+        val id = repository.addHabit(water)
+        repository.addCheckIn(checkIn(id, 2, 8))
+        repository.addCheckIn(checkIn(id, 1, 8))
+        repository.addCheckIn(checkIn(id, 0, 3, hour = 9))
+        repository.addCheckIn(checkIn(id, 0, 3, hour = 14))
+
+        val stats = repository.observeHabitsWithStats(today).first().single().stats
+
+        assertEquals(6, stats.todayAmount)
+        assertFalse(stats.doneToday)
+        assertEquals(2, stats.currentStreak)
+        assertEquals(2, stats.bestStreak)
+    }
+
+    @Test
+    fun habitsWithStats_updateWhenACheckInIsAdded() = runTest {
+        val id = repository.addHabit(water)
+        assertFalse(repository.observeHabitsWithStats(today).first().single().stats.doneToday)
+
+        repository.addCheckIn(checkIn(id, 0, 8))
+
+        val stats = repository.observeHabitsWithStats(today).first().single().stats
+        assertTrue(stats.doneToday)
+        assertEquals(1, stats.currentStreak)
+    }
+
+    @Test
+    fun habitDetail_listsNewestCheckInFirstAndMarksDoneDays() = runTest {
+        val id = repository.addHabit(water)
+        repository.addCheckIn(checkIn(id, 2, 8))
+        repository.addCheckIn(checkIn(id, 1, 5))
+        repository.addCheckIn(checkIn(id, 0, 8))
+
+        val detail = repository.observeHabitDetail(id, today).first()
+
+        assertEquals(listOf(today, today.minusDays(1), today.minusDays(2)), detail?.checkIns?.map { it.date })
+        assertEquals(setOf(today, today.minusDays(2)), detail?.doneDates)
+        assertEquals(1, detail?.stats?.currentStreak)
+    }
+
+    @Test
+    fun clearCheckIns_undoesTodaysCheckIn() = runTest {
+        val id = repository.addHabit(water)
+        repository.addCheckIn(checkIn(id, 0, 8))
+
+        repository.clearCheckIns(id, today)
+
+        assertEquals(0, repository.observeHabitsWithStats(today).first().single().stats.todayAmount)
+    }
+
+    @Test
+    fun deleteHabit_removesItFromTodayAndDetail() = runTest {
+        val id = repository.addHabit(water)
+
+        repository.deleteHabit(water.copy(id = id))
+
+        assertTrue(repository.observeHabitsWithStats(today).first().isEmpty())
+        assertNull(repository.observeHabitDetail(id, today).first())
+    }
+
+    @Test
+    fun hasHabits_followsAddAndDeleteAll() = runTest {
+        assertFalse(repository.hasHabits())
+
+        repository.addHabits(listOf(water, water.copy(name = "Read 10 pages")))
+        assertTrue(repository.hasHabits())
+
+        repository.deleteAllData()
+        assertFalse(repository.hasHabits())
+    }
+}

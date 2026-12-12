@@ -1,0 +1,23 @@
+package com.ihor.lumen.data.model
+
+import java.time.LocalDate
+
+data class HabitStats(
+    val todayAmount: Int,
+    val doneToday: Boolean,
+    val currentStreak: Int,
+    val bestStreak: Int,
+    val completionRate: Float
+)
+
+data class HabitWithStats(
+    val habit: Habit,
+    val stats: HabitStats
+)
+
+data class HabitDetail(
+    val habit: Habit,
+    val checkIns: List<CheckIn>,
+    val stats: HabitStats,
+    val doneDates: Set<LocalDate>
+)

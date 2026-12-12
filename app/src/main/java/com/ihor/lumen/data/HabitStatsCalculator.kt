@@ -1,0 +1,93 @@
+package com.ihor.lumen.data
+
+import com.ihor.lumen.data.model.Habit
+import com.ihor.lumen.data.model.HabitStats
+import java.time.LocalDate
+
+object HabitStatsCalculator {
+
+    const val COMPLETION_WINDOW_DAYS = 30L
+
+    fun calculate(habit: Habit, amountsByDate: Map<LocalDate, Int>, today: LocalDate): HabitStats {
+        val progress = Progress(habit, amountsByDate)
+        val start = startDate(habit, amountsByDate)
+        val todayAmount = amountsByDate[today] ?: 0
+        return HabitStats(
+            todayAmount = todayAmount,
+            doneToday = progress.isDone(today),
+            currentStreak = currentStreak(progress, start, today),
+            bestStreak = bestStreak(progress, start, today),
+            completionRate = completionRate(progress, start, today)
+        )
+    }
+
+    fun doneDates(habit: Habit, amountsByDate: Map<LocalDate, Int>): Set<LocalDate> {
+        val progress = Progress(habit, amountsByDate)
+        return amountsByDate.keys.filter { progress.isDone(it) }.toSet()
+    }
+
+    private fun currentStreak(progress: Progress, start: LocalDate, today: LocalDate): Int {
+        var day = if (progress.isDone(today)) today else today.minusDays(1)
+        var streak = 0
+        while (!day.isBefore(start)) {
+            if (progress.isScheduled(day)) {
+                if (progress.isDone(day)) streak++ else break
+            }
+            day = day.minusDays(1)
+        }
+        return streak
+    }
+
+    private fun bestStreak(progress: Progress, start: LocalDate, today: LocalDate): Int {
+        var best = 0
+        var run = 0
+        var day = start
+        while (!day.isAfter(today)) {
+            if (progress.isScheduled(day)) {
+                if (progress.isDone(day)) {
+                    run++
+                    if (run > best) best = run
+                } else if (day.isBefore(today)) {
+                    run = 0
+                }
+            }
+            day = day.plusDays(1)
+        }
+        return best
+    }
+
+    private fun completionRate(progress: Progress, start: LocalDate, today: LocalDate): Float {
+        val windowStart = today.minusDays(COMPLETION_WINDOW_DAYS - 1)
+        var day = if (start.isAfter(windowStart)) start else windowStart
+        var scheduled = 0
+        var done = 0
+        while (!day.isAfter(today)) {
+            if (progress.isScheduled(day)) {
+                val isDone = progress.isDone(day)
+                if (isDone || day.isBefore(today)) {
+                    scheduled++
+                    if (isDone) done++
+                }
+            }
+            day = day.plusDays(1)
+        }
+        return if (scheduled == 0) 0f else done.toFloat() / scheduled
+    }
+
+    private fun startDate(habit: Habit, amountsByDate: Map<LocalDate, Int>): LocalDate {
+        val firstCheckIn = amountsByDate.keys.minByOrNull { it.toEpochDay() }
+        return if (firstCheckIn != null && firstCheckIn.isBefore(habit.createdOn)) {
+            firstCheckIn
+        } else {
+            habit.createdOn
+        }
+    }
+
+    private class Progress(private val habit: Habit, private val amountsByDate: Map<LocalDate, Int>) {
+        private val target = habit.dailyTarget.coerceAtLeast(1)
+
+        fun isDone(day: LocalDate): Boolean = (amountsByDate[day] ?: 0) >= target
+
+        fun isScheduled(day: LocalDate): Boolean = habit.isScheduledOn(day)
+    }
+}

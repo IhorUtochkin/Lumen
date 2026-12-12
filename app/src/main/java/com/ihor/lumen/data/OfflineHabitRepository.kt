@@ -1,0 +1,65 @@
+package com.ihor.lumen.data
+
+import com.ihor.lumen.data.local.CheckInDao
+import com.ihor.lumen.data.local.HabitDao
+import com.ihor.lumen.data.model.CheckIn
+import com.ihor.lumen.data.model.Habit
+import com.ihor.lumen.data.model.HabitDetail
+import com.ihor.lumen.data.model.HabitWithStats
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+
+class OfflineHabitRepository(
+    private val habitDao: HabitDao,
+    private val checkInDao: CheckInDao
+) : HabitRepository {
+
+    override fun observeHabitsWithStats(today: LocalDate): Flow<List<HabitWithStats>> =
+        combine(habitDao.observeAll(), checkInDao.observeDailyTotals()) { habits, totals ->
+            val amountsByHabit = totals.groupBy({ it.habitId }, { it.date to it.total })
+            habits.map { habit ->
+                val amounts = amountsByHabit[habit.id].orEmpty().toMap()
+                HabitWithStats(habit, HabitStatsCalculator.calculate(habit, amounts, today))
+            }
+        }
+
+    override fun observeHabitDetail(id: Long, today: LocalDate): Flow<HabitDetail?> =
+        habitDao.observeWithCheckIns(id).map { relation ->
+            relation?.let {
+                val amounts = it.checkIns
+                    .groupingBy { checkIn -> checkIn.date }
+                    .fold(0) { sum, checkIn -> sum + checkIn.amount }
+                HabitDetail(
+                    habit = it.habit,
+                    checkIns = it.checkIns.sortedByDescending { checkIn -> checkIn.loggedAt },
+                    stats = HabitStatsCalculator.calculate(it.habit, amounts, today),
+                    doneDates = HabitStatsCalculator.doneDates(it.habit, amounts)
+                )
+            }
+        }
+
+    override fun observeHabit(id: Long): Flow<Habit?> = habitDao.observe(id)
+
+    override suspend fun hasHabits(): Boolean = habitDao.count() > 0
+
+    override suspend fun addHabit(habit: Habit): Long = habitDao.insert(habit)
+
+    override suspend fun addHabits(habits: List<Habit>) {
+        habitDao.insertAll(habits)
+    }
+
+    override suspend fun updateHabit(habit: Habit) = habitDao.update(habit)
+
+    override suspend fun deleteHabit(habit: Habit) = habitDao.delete(habit)
+
+    override suspend fun addCheckIn(checkIn: CheckIn): Long = checkInDao.insert(checkIn)
+
+    override suspend fun deleteCheckIn(checkIn: CheckIn) = checkInDao.delete(checkIn)
+
+    override suspend fun clearCheckIns(habitId: Long, date: LocalDate) =
+        checkInDao.deleteForDate(habitId, date)
+
+    override suspend fun deleteAllData() = habitDao.deleteAll()
+}
