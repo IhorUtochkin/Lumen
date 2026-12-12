@@ -1,34 +1,46 @@
 package com.ihor.lumen.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import com.ihor.lumen.R
 
-// Set of Material typography styles to start with
-val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+@OptIn(ExperimentalTextApi::class)
+private fun variableFont(resId: Int, weight: FontWeight) = Font(
+    resId = resId,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
+)
+
+val Fredoka = FontFamily(
+    variableFont(R.font.fredoka, FontWeight.Normal),
+    variableFont(R.font.fredoka, FontWeight.Medium)
+)
+
+val NunitoSans = FontFamily(
+    variableFont(R.font.nunito_sans, FontWeight.Normal),
+    variableFont(R.font.nunito_sans, FontWeight.Medium)
+)
+
+private val baseline = Typography()
+
+val LumenTypography = Typography(
+    displayLarge = baseline.displayLarge.copy(fontFamily = Fredoka),
+    displayMedium = baseline.displayMedium.copy(fontFamily = Fredoka),
+    displaySmall = baseline.displaySmall.copy(fontFamily = Fredoka),
+    headlineLarge = baseline.headlineLarge.copy(fontFamily = Fredoka),
+    headlineMedium = baseline.headlineMedium.copy(fontFamily = Fredoka),
+    headlineSmall = baseline.headlineSmall.copy(fontFamily = Fredoka),
+    titleLarge = baseline.titleLarge.copy(fontFamily = Fredoka),
+    titleMedium = baseline.titleMedium.copy(fontFamily = Fredoka),
+    titleSmall = baseline.titleSmall.copy(fontFamily = Fredoka),
+    bodyLarge = baseline.bodyLarge.copy(fontFamily = NunitoSans),
+    bodyMedium = baseline.bodyMedium.copy(fontFamily = NunitoSans),
+    bodySmall = baseline.bodySmall.copy(fontFamily = NunitoSans),
+    labelLarge = baseline.labelLarge.copy(fontFamily = NunitoSans),
+    labelMedium = baseline.labelMedium.copy(fontFamily = NunitoSans),
+    labelSmall = baseline.labelSmall.copy(fontFamily = NunitoSans)
 )
