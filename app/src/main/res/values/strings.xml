@@ -3,4 +3,50 @@
     <string name="nav_today">Today</string>
     <string name="nav_insights">Insights</string>
     <string name="nav_settings">Settings</string>
+
+    <string name="action_new_habit">New habit</string>
+    <string name="action_undo">Undo</string>
+    <string name="cd_back">Back</string>
+
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Hello, night owl</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="cd_streak_pill">Longest streak: %1$s</string>
+    <string name="today_ring_value">%1$d/%2$d</string>
+    <string name="today_ring_caption">done today</string>
+    <string name="today_section_habits">Your habits</string>
+    <string name="today_done_count">%1$d of %2$d done</string>
+    <string name="today_empty_title">No habits yet</string>
+    <string name="snackbar_check_in_saved">Check-in saved</string>
+
+    <string name="lumi_no_habits">Add your first habit and I\'ll start glowing.</string>
+    <string name="lumi_rest_day">Rest day! Nothing planned for today.</string>
+    <string name="lumi_lets_start">Let\'s light up today!</string>
+    <plurals name="lumi_to_go">
+        <item quantity="one">One to go! You\'ve got this.</item>
+        <item quantity="other">%d to go! You\'ve got this.</item>
+    </plurals>
+    <string name="lumi_all_done">All done! You made me glow.</string>
+
+    <string name="habit_progress">%1$s of %2$s %3$s</string>
+    <string name="habit_progress_done">%1$s · done</string>
+    <string name="habit_progress_auto">%1$s · auto</string>
+    <string name="habit_not_done">Not done yet</string>
+    <string name="habit_done">Done</string>
+    <plurals name="habit_streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <string name="habit_no_streak">No streak yet</string>
+    <string name="cd_photo_check_in">Check in %1$s with a photo</string>
+    <string name="cd_mark_done">Mark %1$s as done</string>
+
+    <string name="title_new_habit">New habit</string>
+    <string name="title_habit">Habit</string>
+    <string name="title_check_in">Check in</string>
 </resources>
