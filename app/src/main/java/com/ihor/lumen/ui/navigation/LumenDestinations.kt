@@ -18,6 +18,9 @@ data object SettingsRoute
 data object AddHabitRoute
 
 @Serializable
+data class EditHabitRoute(val habitId: Long)
+
+@Serializable
 data class HabitDetailRoute(val habitId: Long)
 
 @Serializable

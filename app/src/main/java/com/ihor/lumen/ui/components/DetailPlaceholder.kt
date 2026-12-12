@@ -2,6 +2,7 @@ package com.ihor.lumen.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,7 +23,8 @@ import com.ihor.lumen.R
 fun DetailPlaceholder(
     @StringRes title: Int,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
@@ -37,7 +39,8 @@ fun DetailPlaceholder(
                             contentDescription = stringResource(R.string.cd_back)
                         )
                     }
-                }
+                },
+                actions = actions
             )
         }
     ) { innerPadding ->
