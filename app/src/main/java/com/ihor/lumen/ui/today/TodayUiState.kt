@@ -1,0 +1,44 @@
+package com.ihor.lumen.ui.today
+
+import com.ihor.lumen.data.model.HabitWithStats
+import com.ihor.lumen.ui.components.MascotMood
+import java.time.LocalDate
+import java.time.LocalTime
+
+data class TodayUiState(
+    val isLoading: Boolean = true,
+    val date: LocalDate? = null,
+    val partOfDay: PartOfDay = PartOfDay.MORNING,
+    val hasHabits: Boolean = false,
+    val habits: List<HabitWithStats> = emptyList(),
+    val doneCount: Int = 0,
+    val streakDays: Int = 0,
+    val mood: MascotMood = MascotMood.HAPPY,
+    val message: LumiMessage = LumiMessage.NoHabits
+) {
+    val totalCount: Int get() = habits.size
+}
+
+enum class PartOfDay {
+    MORNING,
+    AFTERNOON,
+    EVENING,
+    NIGHT;
+
+    companion object {
+        fun of(time: LocalTime): PartOfDay = when (time.hour) {
+            in 5..11 -> MORNING
+            in 12..16 -> AFTERNOON
+            in 17..21 -> EVENING
+            else -> NIGHT
+        }
+    }
+}
+
+sealed interface LumiMessage {
+    data object NoHabits : LumiMessage
+    data object RestDay : LumiMessage
+    data object LetsStart : LumiMessage
+    data class ToGo(val count: Int) : LumiMessage
+    data object AllDone : LumiMessage
+}

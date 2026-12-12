@@ -14,6 +14,15 @@ data object InsightsRoute
 @Serializable
 data object SettingsRoute
 
+@Serializable
+data object AddHabitRoute
+
+@Serializable
+data class HabitDetailRoute(val habitId: Long)
+
+@Serializable
+data class CheckInRoute(val habitId: Long)
+
 enum class TopLevelDestination(
     val route: Any,
     @param:StringRes val label: Int,
