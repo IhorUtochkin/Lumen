@@ -20,6 +20,8 @@ class FakeHabitRepository : HabitRepository {
     private var nextHabitId = 1L
     private var nextCheckInId = 1L
 
+    val habits: List<Habit> get() = habitsFlow.value
+
     val checkIns: List<CheckIn> get() = checkInsFlow.value
 
     override fun observeHabitsWithStats(today: LocalDate): Flow<List<HabitWithStats>> =
