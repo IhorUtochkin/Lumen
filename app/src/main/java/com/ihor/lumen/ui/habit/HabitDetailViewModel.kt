@@ -5,20 +5,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ihor.lumen.data.HabitRepository
 import com.ihor.lumen.data.model.HabitDetail
+import com.ihor.lumen.data.settings.UserSettings
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 
 class HabitDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: HabitRepository,
-    clock: Clock = Clock.systemDefaultZone()
+    clock: Clock = Clock.systemDefaultZone(),
+    reminderTimes: Flow<LocalTime> = flowOf(UserSettings.DEFAULT_REMINDER_TIME)
 ) : ViewModel() {
 
     private val habitId: Long = checkNotNull(savedStateHandle.get<Long>(HABIT_ID_KEY))
@@ -27,9 +32,14 @@ class HabitDetailViewModel(
 
     val uiState: StateFlow<HabitDetailUiState> = combine(
         repository.observeHabitDetail(habitId, today),
-        requestedMonth
-    ) { detail, month ->
-        if (detail == null) HabitDetailUiState(isLoading = false, isGone = true) else buildState(detail, month)
+        requestedMonth,
+        reminderTimes
+    ) { detail, month, reminderTime ->
+        if (detail == null) {
+            HabitDetailUiState(isLoading = false, isGone = true)
+        } else {
+            buildState(detail, month).copy(reminderTime = reminderTime)
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

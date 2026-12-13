@@ -174,4 +174,33 @@
     <string name="mood_okay">Okay</string>
     <string name="mood_good">Good</string>
     <string name="mood_great">Great</string>
+
+    <string name="action_ok">OK</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_adaptive">Adaptive</string>
+    <string name="settings_theme_system_caption">Follows your phone\'s light or dark setting.</string>
+    <string name="settings_theme_light_caption">Always light.</string>
+    <string name="settings_theme_dark_caption">Always dark.</string>
+    <string name="settings_theme_adaptive_caption">Adaptive: dark in low light (light sensor).</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_daily_reminder">Daily reminder</string>
+    <string name="settings_daily_reminder_on">Nudges you about unfinished habits</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_every_day">Every day</string>
+    <string name="settings_change_reminder_time">Change reminder time</string>
+    <string name="settings_sensors">Sensors</string>
+    <string name="settings_step_counter">Step counter</string>
+    <string name="settings_step_counter_on">Ticks off walking habits for you</string>
+    <string name="settings_light_sensor">Light sensor</string>
+    <string name="settings_light_sensor_on">Used by the Adaptive theme</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_delete_all">Delete all data</string>
+    <string name="settings_delete_all_supporting">Habits, check-ins and photos</string>
+    <string name="settings_delete_all_title">Delete all data?</string>
+    <string name="settings_delete_all_body">This removes every habit, check-in and photo from this phone. It can\'t be undone.</string>
+    <string name="settings_data_deleted">All data deleted</string>
 </resources>

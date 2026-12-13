@@ -10,23 +10,39 @@ import com.ihor.lumen.ui.checkin.CheckInViewModel
 import com.ihor.lumen.ui.habit.HabitDetailViewModel
 import com.ihor.lumen.ui.habit.HabitFormViewModel
 import com.ihor.lumen.ui.insights.InsightsViewModel
+import com.ihor.lumen.ui.settings.SettingsViewModel
 import com.ihor.lumen.ui.today.TodayViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import java.time.LocalTime
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
+        initializer {
+            MainViewModel(lumenApplication().container.settingsRepository)
+        }
         initializer {
             TodayViewModel(lumenApplication().container.habitRepository)
         }
         initializer {
             HabitFormViewModel(
                 savedStateHandle = createSavedStateHandle(),
-                repository = lumenApplication().container.habitRepository
+                repository = lumenApplication().container.habitRepository,
+                reminderTimes = reminderTimes()
             )
         }
         initializer {
             HabitDetailViewModel(
                 savedStateHandle = createSavedStateHandle(),
-                repository = lumenApplication().container.habitRepository
+                repository = lumenApplication().container.habitRepository,
+                reminderTimes = reminderTimes()
+            )
+        }
+        initializer {
+            SettingsViewModel(
+                settingsRepository = lumenApplication().container.settingsRepository,
+                habitRepository = lumenApplication().container.habitRepository
             )
         }
         initializer {
@@ -47,3 +63,8 @@ object AppViewModelProvider {
 
 fun CreationExtras.lumenApplication(): LumenApplication =
     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as LumenApplication
+
+private fun CreationExtras.reminderTimes(): Flow<LocalTime> =
+    lumenApplication().container.settingsRepository.settings
+        .map { it.reminderTime }
+        .distinctUntilChanged()

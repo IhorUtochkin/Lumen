@@ -7,20 +7,25 @@ import com.ihor.lumen.data.HabitRepository
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
+import com.ihor.lumen.data.settings.UserSettings
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 
 class HabitFormViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: HabitRepository,
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    reminderTimes: Flow<LocalTime> = flowOf(UserSettings.DEFAULT_REMINDER_TIME)
 ) : ViewModel() {
 
     private val habitId: Long? = savedStateHandle.get<Long>(HABIT_ID_KEY)
@@ -32,6 +37,9 @@ class HabitFormViewModel(
     val uiState: StateFlow<HabitFormUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            reminderTimes.collect { time -> _uiState.update { it.copy(reminderTime = time) } }
+        }
         if (habitId != null) {
             viewModelScope.launch {
                 val habit = repository.observeHabit(habitId).first()

@@ -31,8 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -69,6 +67,7 @@ import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.CheckSwitch
 import com.ihor.lumen.ui.components.currentLocale
 import com.ihor.lumen.ui.components.drawableRes
 import com.ihor.lumen.ui.components.formatTime
@@ -465,21 +464,7 @@ private fun ReminderCard(enabled: Boolean, time: LocalTime, onChange: (Boolean) 
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(
-                checked = enabled,
-                onCheckedChange = null,
-                thumbContent = if (enabled) {
-                    {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_check),
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize)
-                        )
-                    }
-                } else {
-                    null
-                }
-            )
+            CheckSwitch(checked = enabled)
         }
     }
 }
