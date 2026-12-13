@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -35,7 +36,10 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +59,11 @@ import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitWithStats
 import com.ihor.lumen.ui.AppViewModelProvider
 import com.ihor.lumen.ui.components.HabitProgressBar
+import com.ihor.lumen.ui.components.ConfettiBurst
 import com.ihor.lumen.ui.components.Lumi
+import com.ihor.lumen.ui.components.RevealText
+import com.ihor.lumen.ui.components.RollingNumber
+import com.ihor.lumen.ui.components.fadingEdges
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.ProgressRing
 import com.ihor.lumen.ui.components.formatNumber
@@ -116,71 +124,83 @@ fun TodayContent(
 ) {
     val wide = currentWindowAdaptiveInfo().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            if (showAddHabitButton) {
-                ExtendedFloatingActionButton(
-                    onClick = onAddHabit,
-                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                    text = { Text(stringResource(R.string.action_new_habit)) }
-                )
-            }
+    var confetti by remember { mutableIntStateOf(0) }
+    var lastCounts by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    LaunchedEffect(state.doneCount, state.totalCount) {
+        val before = lastCounts
+        val allDone = state.totalCount > 0 && state.doneCount == state.totalCount
+        if (allDone && before != null && before.second == state.totalCount && before.first < state.doneCount) {
+            confetti++
         }
-    ) { innerPadding ->
-        when {
-            state.isLoading -> Unit
-            !state.hasHabits -> Column(Modifier.padding(innerPadding)) {
-                TodayHeader(state, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                TodayEmptyState(Modifier.weight(1f))
-            }
-            wide -> Row(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .width(320.dp)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    TodayHeader(state)
-                    TodayProgressCard(state = state, compact = true)
-                    state.steps?.let { StepsCard(steps = it) }
+        lastCounts = state.doneCount to state.totalCount
+    }
+    Box(modifier) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            floatingActionButton = {
+                if (showAddHabitButton) {
+                    ExtendedFloatingActionButton(
+                        onClick = onAddHabit,
+                        icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                        text = { Text(stringResource(R.string.action_new_habit)) }
+                    )
                 }
-                HabitList(
-                    state = state,
-                    showProgressCard = false,
-                    onOpenHabit = onOpenHabit,
-                    onPhotoCheckIn = onPhotoCheckIn,
-                    onToggleDone = onToggleDone,
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                    spacing = 12.dp,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                )
             }
-            else -> Column(Modifier.padding(innerPadding)) {
-                TodayHeader(state, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                HabitList(
-                    state = state,
-                    showProgressCard = true,
-                    onOpenHabit = onOpenHabit,
-                    onPhotoCheckIn = onPhotoCheckIn,
-                    onToggleDone = onToggleDone,
-                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
-                    spacing = 16.dp,
-                    modifier = Modifier.weight(1f)
-                )
+        ) { innerPadding ->
+            when {
+                state.isLoading -> Unit
+                !state.hasHabits -> Column(Modifier.padding(innerPadding)) {
+                    TodayHeader(state, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                    TodayEmptyState(Modifier.weight(1f))
+                }
+                wide -> Row(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .width(320.dp)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        TodayHeader(state)
+                        TodayProgressCard(state = state, compact = true)
+                        state.steps?.let { StepsCard(steps = it) }
+                    }
+                    HabitList(
+                        state = state,
+                        showProgressCard = false,
+                        onOpenHabit = onOpenHabit,
+                        onPhotoCheckIn = onPhotoCheckIn,
+                        onToggleDone = onToggleDone,
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                        spacing = 12.dp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
+                else -> Column(Modifier.padding(innerPadding)) {
+                    TodayHeader(state, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                    HabitList(
+                        state = state,
+                        showProgressCard = true,
+                        onOpenHabit = onOpenHabit,
+                        onPhotoCheckIn = onPhotoCheckIn,
+                        onToggleDone = onToggleDone,
+                        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
+                        spacing = 16.dp,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
+        ConfettiBurst(trigger = confetti, modifier = Modifier.matchParentSize())
     }
 }
 
@@ -195,8 +215,10 @@ private fun HabitList(
     spacing: Dp,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.fadingEdges(listState),
+        state = listState,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(spacing)
     ) {
@@ -270,7 +292,7 @@ private fun StreakPill(days: Int) {
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer
         )
-        Text(
+        RollingNumber(
             text = daysText,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -297,7 +319,7 @@ private fun TodayProgressCard(state: TodayUiState, compact: Boolean) {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Lumi(mood = state.mood, modifier = Modifier.size(80.dp))
-                Text(
+                RevealText(
                     text = lumiMessage(state.message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -351,7 +373,7 @@ private fun StepsCard(steps: StepsToday, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.onTertiaryContainer
                 )
-                Text(
+                RollingNumber(
                     text = stepsText,
                     style = MaterialTheme.typography.headlineSmall,
                     color = colors.onTertiaryContainer
@@ -396,7 +418,7 @@ private fun HabitsHeader(state: TodayUiState) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
-        Text(
+        RollingNumber(
             text = stringResource(R.string.today_done_count, state.doneCount, state.totalCount),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant

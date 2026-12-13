@@ -43,7 +43,7 @@ fun ProgressRing(done: Int, total: Int, modifier: Modifier = Modifier) {
             drawArc(indicator, -90f, 360f * progress, false, topLeft, arcSize, style = Stroke(strokeWidth))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
+            RollingNumber(
                 text = stringResource(R.string.today_ring_value, done, total),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface

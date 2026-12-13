@@ -39,7 +39,7 @@ fun MascotMessage(mood: MascotMood, message: String, modifier: Modifier = Modifi
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
+                RevealText(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface

@@ -31,7 +31,7 @@ fun StatTile(@DrawableRes icon: Int, value: String, label: String, modifier: Mod
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
-            Text(
+            RollingNumber(
                 text = value,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface

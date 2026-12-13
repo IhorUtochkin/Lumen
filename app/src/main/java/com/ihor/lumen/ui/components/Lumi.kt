@@ -1,7 +1,14 @@
 package com.ihor.lumen.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -19,13 +26,37 @@ enum class MascotMood { HAPPY, GLOWING, CHEERING, SLEEPY, SAD }
 
 @Composable
 fun Lumi(mood: MascotMood, modifier: Modifier = Modifier) {
+    val calm = mood == MascotMood.SLEEPY || mood == MascotMood.SAD
+    val motion = rememberInfiniteTransition(label = "lumi")
+    val float by motion.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(durationMillis = if (calm) 3200 else 1900, easing = FastOutSlowInEasing),
+            RepeatMode.Reverse
+        ),
+        label = "lumiFloat"
+    )
+    val pulse by motion.animateFloat(
+        initialValue = 0.8f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(
+            tween(durationMillis = if (calm) 2600 else 1300, easing = FastOutSlowInEasing),
+            RepeatMode.Reverse
+        ),
+        label = "lumiPulse"
+    )
+    val lift = if (calm) 1.5f else 4f
     Canvas(modifier) {
         val scale = size.minDimension / ARTBOARD
         withTransform({
-            translate((size.width - ARTBOARD * scale) / 2f, (size.height - ARTBOARD * scale) / 2f)
+            translate(
+                (size.width - ARTBOARD * scale) / 2f,
+                (size.height - ARTBOARD * scale) / 2f + float * lift * scale
+            )
             scale(scale, scale, pivot = Offset.Zero)
         }) {
-            drawLumi(mood)
+            drawLumi(mood, pulse)
         }
     }
 }
@@ -43,12 +74,12 @@ private val WingFill = Color(0xFFE2DFFF)
 private val GlowCore = Color(0xFFFFD978)
 private val Dream = Color(0xFF8A88DA)
 
-private fun DrawScope.drawLumi(mood: MascotMood) {
+private fun DrawScope.drawLumi(mood: MascotMood, pulse: Float) {
     when (mood) {
-        MascotMood.HAPPY -> glow(34f, 66f, 92f, 92f, 0.55f)
-        MascotMood.GLOWING -> glow(16f, 48f, 128f, 112f, 0.95f)
-        MascotMood.CHEERING -> glow(22f, 52f, 116f, 108f, 0.80f)
-        MascotMood.SLEEPY -> glow(40f, 72f, 80f, 80f, 0.25f)
+        MascotMood.HAPPY -> glow(34f, 66f, 92f, 92f, 0.55f * pulse)
+        MascotMood.GLOWING -> glow(16f, 48f, 128f, 112f, (0.95f * pulse).coerceAtMost(1f))
+        MascotMood.CHEERING -> glow(22f, 52f, 116f, 108f, (0.80f * pulse).coerceAtMost(1f))
+        MascotMood.SLEEPY -> glow(40f, 72f, 80f, 80f, 0.25f * pulse)
         MascotMood.SAD -> Unit
     }
     wing(Offset(50f, 78f), -28f)
