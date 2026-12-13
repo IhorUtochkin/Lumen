@@ -9,6 +9,7 @@ import com.ihor.lumen.LumenApplication
 import com.ihor.lumen.ui.checkin.CheckInViewModel
 import com.ihor.lumen.ui.habit.HabitDetailViewModel
 import com.ihor.lumen.ui.habit.HabitFormViewModel
+import com.ihor.lumen.ui.insights.InsightsViewModel
 import com.ihor.lumen.ui.today.TodayViewModel
 
 object AppViewModelProvider {
@@ -24,6 +25,12 @@ object AppViewModelProvider {
         }
         initializer {
             HabitDetailViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                repository = lumenApplication().container.habitRepository
+            )
+        }
+        initializer {
+            InsightsViewModel(
                 savedStateHandle = createSavedStateHandle(),
                 repository = lumenApplication().container.habitRepository
             )

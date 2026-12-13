@@ -33,7 +33,9 @@ fun LumenNavHost(
                 onPhotoCheckIn = { id -> navController.navigate(CheckInRoute(id)) }
             )
         }
-        composable<InsightsRoute> { InsightsScreen() }
+        composable<InsightsRoute> {
+            InsightsScreen(onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) })
+        }
         composable<SettingsRoute> { SettingsScreen() }
         composable<AddHabitRoute> {
             HabitFormScreen(onClose = dropUnlessResumed { navController.navigateUp() })

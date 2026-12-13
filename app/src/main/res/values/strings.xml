@@ -32,6 +32,31 @@
         <item quantity="other">%d to go! You\'ve got this.</item>
     </plurals>
     <string name="lumi_all_done">All done! You made me glow.</string>
+    <string name="lumi_name">Lumi</string>
+
+    <string name="insights_period_week">This week</string>
+    <string name="insights_period_month">Month</string>
+    <string name="insights_period_all_time">All time</string>
+    <string name="insights_completion">Completion</string>
+    <string name="insights_check_ins">Check-ins</string>
+    <string name="insights_no_value">–</string>
+    <string name="insights_chart_days">Habits done per day</string>
+    <string name="insights_chart_months">Completion by month</string>
+    <string name="insights_chart_scale">of %1$d</string>
+    <string name="insights_bar_day">%1$s: %2$d of %3$d done</string>
+    <string name="insights_bar_upcoming">%1$s: upcoming</string>
+    <string name="insights_bar_month">%1$s: %2$s completion</string>
+    <string name="insights_bar_no_data">%1$s: no data yet</string>
+    <string name="insights_by_habit">By habit</string>
+    <string name="insights_open_habit">Open habit</string>
+    <string name="insights_empty_title">Nothing to chart yet</string>
+    <string name="insights_lumi_no_habits">Add a habit on Today and I\'ll chart your progress here.</string>
+    <string name="insights_lumi_getting_started">Your first check-ins will show up here soon.</string>
+    <string name="insights_lumi_great_week">Great week! %1$s is on fire.</string>
+    <string name="insights_lumi_great_month">Great month! %1$s is on fire.</string>
+    <string name="insights_lumi_great_all_time">You\'re glowing! %1$s leads the way.</string>
+    <string name="insights_lumi_steady">Steady progress. Give %1$s a little extra love.</string>
+    <string name="insights_lumi_keep_going">Every check-in counts. Let\'s light up one today.</string>
 
     <string name="habit_progress">%1$s of %2$s %3$s</string>
     <string name="habit_progress_done">%1$s · done</string>
