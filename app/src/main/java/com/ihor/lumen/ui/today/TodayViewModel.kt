@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ihor.lumen.data.HabitRepository
 import com.ihor.lumen.data.model.CheckIn
+import com.ihor.lumen.data.model.HabitTracking
 import com.ihor.lumen.data.model.HabitWithStats
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.minuteTicks
@@ -13,8 +14,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -26,7 +29,9 @@ import java.time.LocalDateTime
 class TodayViewModel(
     private val repository: HabitRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
-    moments: Flow<LocalDateTime> = minuteTicks(clock)
+    moments: Flow<LocalDateTime> = minuteTicks(clock),
+    stepsToday: Flow<Int?> = flowOf(null),
+    lowLight: Flow<Boolean?> = flowOf(null)
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -34,7 +39,11 @@ class TodayViewModel(
         .map { Moment(it.toLocalDate(), PartOfDay.of(it.toLocalTime())) }
         .distinctUntilChanged()
         .flatMapLatest { moment ->
-            repository.observeHabitsWithStats(moment.date).map { habits -> buildState(moment, habits) }
+            combine(
+                repository.observeHabitsWithStats(moment.date),
+                stepsToday,
+                lowLight
+            ) { habits, steps, low -> buildState(moment, habits, steps, low == true) }
         }
         .stateIn(
             scope = viewModelScope,
@@ -73,11 +82,18 @@ class TodayViewModel(
         _savedCheckIn.value = null
     }
 
-    private fun buildState(moment: Moment, all: List<HabitWithStats>): TodayUiState {
+    private fun buildState(
+        moment: Moment,
+        all: List<HabitWithStats>,
+        steps: Int?,
+        lowLight: Boolean
+    ): TodayUiState {
         val habits = all.filter { it.habit.isScheduledOn(moment.date) }
         val doneCount = habits.count { it.stats.doneToday }
         val allDone = habits.isNotEmpty() && doneCount == habits.size
         val streakDays = all.maxOfOrNull { it.stats.currentStreak } ?: 0
+        val stepTarget = all.filter { it.habit.tracking == HabitTracking.STEP_COUNTER }
+            .maxOfOrNull { it.habit.dailyTarget }
         return TodayUiState(
             isLoading = false,
             date = moment.date,
@@ -88,6 +104,7 @@ class TodayViewModel(
             streakDays = streakDays,
             mood = when {
                 allDone -> MascotMood.CHEERING
+                lowLight && habits.isNotEmpty() -> MascotMood.SLEEPY
                 streakDays >= GLOWING_STREAK_DAYS -> MascotMood.GLOWING
                 else -> MascotMood.HAPPY
             },
@@ -95,9 +112,12 @@ class TodayViewModel(
                 all.isEmpty() -> LumiMessage.NoHabits
                 habits.isEmpty() -> LumiMessage.RestDay
                 allDone -> LumiMessage.AllDone
+                lowLight -> LumiMessage.WindDown(habits.size - doneCount)
                 doneCount == 0 -> LumiMessage.LetsStart
                 else -> LumiMessage.ToGo(habits.size - doneCount)
-            }
+            },
+            steps = steps?.let { StepsToday(steps = it, target = stepTarget) },
+            lowLight = lowLight
         )
     }
 

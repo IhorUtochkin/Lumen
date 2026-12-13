@@ -1,6 +1,12 @@
 package com.ihor.lumen.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -50,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -57,18 +64,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.ihor.lumen.R
+import com.ihor.lumen.data.sensors.LightLevel
+import com.ihor.lumen.data.sensors.activityRecognitionPermission
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.ui.AppViewModelProvider
 import com.ihor.lumen.ui.components.CheckSwitch
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
+import com.ihor.lumen.ui.components.formatNumber
 import com.ihor.lumen.ui.components.formatTime
 import java.time.LocalTime
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
@@ -78,6 +90,7 @@ fun SettingsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(R.string.settings_data_deleted)
+    val requestStepPermission = rememberStepPermissionRequest(onResult = viewModel::refreshStepPermission)
     LaunchedEffect(state.dataDeleted) {
         if (state.dataDeleted) {
             snackbarHostState.showSnackbar(deletedMessage)
@@ -93,6 +106,7 @@ fun SettingsScreen(
         onLightSensorChange = viewModel::setLightSensorEnabled,
         onDeleteAllData = viewModel::deleteAllData,
         modifier = modifier,
+        onAllowStepCounter = requestStepPermission,
         snackbarHostState = snackbarHostState
     )
 }
@@ -107,6 +121,7 @@ fun SettingsContent(
     onLightSensorChange: (Boolean) -> Unit,
     onDeleteAllData: () -> Unit,
     modifier: Modifier = Modifier,
+    onAllowStepCounter: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val wide = currentWindowAdaptiveInfo().windowSizeClass
@@ -122,7 +137,7 @@ fun SettingsContent(
     ) { innerPadding ->
         if (state.isLoading) return@Scaffold
         val appearance: @Composable ColumnScope.() -> Unit = {
-            AppearanceSection(themeMode = settings.themeMode, onThemeModeChange = onThemeModeChange)
+            AppearanceSection(state = state, onThemeModeChange = onThemeModeChange)
         }
         val reminders: @Composable ColumnScope.() -> Unit = {
             RemindersSection(
@@ -133,9 +148,10 @@ fun SettingsContent(
         }
         val sensors: @Composable ColumnScope.() -> Unit = {
             SensorsSection(
-                settings = settings,
+                state = state,
                 onStepCounterChange = onStepCounterChange,
-                onLightSensorChange = onLightSensorChange
+                onLightSensorChange = onLightSensorChange,
+                onAllowStepCounter = onAllowStepCounter
             )
         }
         val data: @Composable ColumnScope.() -> Unit = {
@@ -233,7 +249,8 @@ private fun SectionHeader(@StringRes text: Int) {
 }
 
 @Composable
-private fun AppearanceSection(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
+private fun AppearanceSection(state: SettingsUiState, onThemeModeChange: (ThemeMode) -> Unit) {
+    val themeMode = state.settings.themeMode
     SectionHeader(R.string.settings_appearance)
     SingleChoiceSegmentedButtonRow(
         modifier = Modifier
@@ -256,7 +273,7 @@ private fun AppearanceSection(themeMode: ThemeMode, onThemeModeChange: (ThemeMod
         }
     }
     Text(
-        text = stringResource(themeMode.captionRes),
+        text = themeCaption(state),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -300,29 +317,104 @@ private fun RemindersSection(
 
 @Composable
 private fun SensorsSection(
-    settings: UserSettings,
+    state: SettingsUiState,
     onStepCounterChange: (Boolean) -> Unit,
-    onLightSensorChange: (Boolean) -> Unit
+    onLightSensorChange: (Boolean) -> Unit,
+    onAllowStepCounter: () -> Unit
 ) {
+    val settings = state.settings
+    val stepsOn = state.hasStepCounter && settings.stepCounterEnabled
+    val needsPermission = stepsOn && !state.stepPermissionGranted
     SectionHeader(R.string.settings_sensors)
     SwitchItem(
         icon = R.drawable.ic_directions_walk,
         title = stringResource(R.string.settings_step_counter),
-        supporting = stringResource(
-            if (settings.stepCounterEnabled) R.string.settings_step_counter_on else R.string.settings_off
-        ),
-        checked = settings.stepCounterEnabled,
-        onCheckedChange = onStepCounterChange
+        supporting = when {
+            !state.hasStepCounter -> stringResource(R.string.settings_step_counter_missing)
+            !settings.stepCounterEnabled -> stringResource(R.string.settings_off)
+            needsPermission -> stringResource(R.string.settings_step_counter_needs_permission)
+            state.stepsToday != null -> pluralStringResource(
+                R.plurals.settings_step_counter_steps,
+                state.stepsToday,
+                formatNumber(state.stepsToday)
+            )
+            else -> stringResource(R.string.settings_step_counter_on)
+        },
+        checked = stepsOn,
+        enabled = state.hasStepCounter,
+        onCheckedChange = onStepCounterChange,
+        trailing = if (needsPermission) {
+            {
+                TextButton(onClick = onAllowStepCounter) {
+                    Text(stringResource(R.string.action_allow))
+                }
+            }
+        } else {
+            null
+        }
     )
+    val lightOn = state.hasLightSensor && settings.lightSensorEnabled
     SwitchItem(
         icon = R.drawable.ic_light_mode,
         title = stringResource(R.string.settings_light_sensor),
-        supporting = stringResource(
-            if (settings.lightSensorEnabled) R.string.settings_light_sensor_on else R.string.settings_off
-        ),
-        checked = settings.lightSensorEnabled,
+        supporting = when {
+            !state.hasLightSensor -> stringResource(R.string.settings_light_sensor_missing)
+            !settings.lightSensorEnabled -> stringResource(R.string.settings_off)
+            state.lux != null -> stringResource(R.string.settings_light_sensor_lux, formatLux(state.lux))
+            else -> stringResource(R.string.settings_light_sensor_on)
+        },
+        checked = lightOn,
+        enabled = state.hasLightSensor,
         onCheckedChange = onLightSensorChange
     )
+}
+
+@Composable
+private fun themeCaption(state: SettingsUiState): String {
+    val settings = state.settings
+    return when {
+        settings.themeMode != ThemeMode.ADAPTIVE -> stringResource(settings.themeMode.captionRes)
+        !state.hasLightSensor || !settings.lightSensorEnabled ->
+            stringResource(R.string.settings_theme_adaptive_needs_sensor)
+        state.lux != null -> stringResource(
+            R.string.settings_theme_adaptive_caption_now,
+            LightLevel.DARK_BELOW_LUX,
+            formatLux(state.lux)
+        )
+        else -> stringResource(R.string.settings_theme_adaptive_caption, LightLevel.DARK_BELOW_LUX)
+    }
+}
+
+@Composable
+private fun formatLux(lux: Float): String = formatNumber(lux.roundToInt())
+
+@Composable
+private fun rememberStepPermissionRequest(onResult: () -> Unit): () -> Unit {
+    val permission = remember { activityRecognitionPermission() }
+    val activity = LocalActivity.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        onResult()
+    }
+    return remember(permission, activity, launcher) {
+        {
+            if (permission != null) {
+                val blocked = asked && activity != null &&
+                    !ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)
+                if (blocked && activity != null) {
+                    activity.startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", activity.packageName, null)
+                        )
+                    )
+                } else {
+                    asked = true
+                    launcher.launch(permission)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -350,14 +442,21 @@ private fun SwitchItem(
     title: String,
     supporting: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     SettingsItem(
         icon = icon,
         title = title,
         supporting = supporting,
-        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
-        trailing = { CheckSwitch(checked = checked) }
+        modifier = Modifier.toggleable(
+            value = checked,
+            enabled = enabled,
+            role = Role.Switch,
+            onValueChange = onCheckedChange
+        ),
+        trailing = trailing ?: { CheckSwitch(checked = checked, enabled = enabled) }
     )
 }
 
@@ -484,5 +583,5 @@ private val ThemeMode.captionRes: Int
         ThemeMode.SYSTEM -> R.string.settings_theme_system_caption
         ThemeMode.LIGHT -> R.string.settings_theme_light_caption
         ThemeMode.DARK -> R.string.settings_theme_dark_caption
-        ThemeMode.ADAPTIVE -> R.string.settings_theme_adaptive_caption
+        ThemeMode.ADAPTIVE -> R.string.settings_theme_adaptive_needs_sensor
     }

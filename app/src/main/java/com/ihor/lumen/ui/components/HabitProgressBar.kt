@@ -11,25 +11,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun HabitProgressBar(progress: Float, modifier: Modifier = Modifier) {
+fun HabitProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest
+) {
     val animated by animateFloatAsState(targetValue = progress.coerceIn(0f, 1f), label = "habitProgress")
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(6.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(trackColor)
     ) {
         Box(
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(animated)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
+                .background(color)
         )
     }
 }

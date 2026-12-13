@@ -32,6 +32,14 @@
         <item quantity="other">%d to go! You\'ve got this.</item>
     </plurals>
     <string name="lumi_all_done">All done! You made me glow.</string>
+    <plurals name="lumi_wind_down">
+        <item quantity="one">It\'s getting dark… one to go before bed.</item>
+        <item quantity="other">It\'s getting dark… %d to go before bed.</item>
+    </plurals>
+    <string name="steps_today">Steps today</string>
+    <string name="steps_of_target">of %1$s · live from step counter</string>
+    <string name="steps_live">Live from step counter</string>
+    <string name="steps_live_badge">LIVE</string>
     <string name="lumi_name">Lumi</string>
 
     <string name="insights_period_week">This week</string>
@@ -176,6 +184,7 @@
     <string name="mood_great">Great</string>
 
     <string name="action_ok">OK</string>
+    <string name="action_allow">Allow</string>
     <string name="settings_appearance">Appearance</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
@@ -184,7 +193,9 @@
     <string name="settings_theme_system_caption">Follows your phone\'s light or dark setting.</string>
     <string name="settings_theme_light_caption">Always light.</string>
     <string name="settings_theme_dark_caption">Always dark.</string>
-    <string name="settings_theme_adaptive_caption">Adaptive: dark in low light (light sensor).</string>
+    <string name="settings_theme_adaptive_caption">Adaptive: dark below %1$d lux (light sensor).</string>
+    <string name="settings_theme_adaptive_caption_now">Adaptive: dark below %1$d lux (light sensor). Now %2$s lux.</string>
+    <string name="settings_theme_adaptive_needs_sensor">Adaptive needs the light sensor. Until it\'s on, Lumen follows your phone.</string>
     <string name="settings_reminders">Reminders</string>
     <string name="settings_daily_reminder">Daily reminder</string>
     <string name="settings_daily_reminder_on">Nudges you about unfinished habits</string>
@@ -195,8 +206,16 @@
     <string name="settings_sensors">Sensors</string>
     <string name="settings_step_counter">Step counter</string>
     <string name="settings_step_counter_on">Ticks off walking habits for you</string>
+    <string name="settings_step_counter_missing">No step counter on this phone</string>
+    <string name="settings_step_counter_needs_permission">Allow activity access to count steps</string>
+    <plurals name="settings_step_counter_steps">
+        <item quantity="one">Counting · %1$s step today</item>
+        <item quantity="other">Counting · %1$s steps today</item>
+    </plurals>
     <string name="settings_light_sensor">Light sensor</string>
     <string name="settings_light_sensor_on">Used by the Adaptive theme</string>
+    <string name="settings_light_sensor_missing">No light sensor on this phone</string>
+    <string name="settings_light_sensor_lux">%1$s lux now · used by the Adaptive theme</string>
     <string name="settings_data">Data</string>
     <string name="settings_delete_all">Delete all data</string>
     <string name="settings_delete_all_supporting">Habits, check-ins and photos</string>

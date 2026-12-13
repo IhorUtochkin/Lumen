@@ -14,10 +14,14 @@ data class TodayUiState(
     val doneCount: Int = 0,
     val streakDays: Int = 0,
     val mood: MascotMood = MascotMood.HAPPY,
-    val message: LumiMessage = LumiMessage.NoHabits
+    val message: LumiMessage = LumiMessage.NoHabits,
+    val steps: StepsToday? = null,
+    val lowLight: Boolean = false
 ) {
     val totalCount: Int get() = habits.size
 }
+
+data class StepsToday(val steps: Int, val target: Int?)
 
 enum class PartOfDay {
     MORNING,
@@ -40,5 +44,6 @@ sealed interface LumiMessage {
     data object RestDay : LumiMessage
     data object LetsStart : LumiMessage
     data class ToGo(val count: Int) : LumiMessage
+    data class WindDown(val count: Int) : LumiMessage
     data object AllDone : LumiMessage
 }

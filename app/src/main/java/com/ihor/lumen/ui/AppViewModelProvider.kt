@@ -20,10 +20,17 @@ import java.time.LocalTime
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
-            MainViewModel(lumenApplication().container.settingsRepository)
+            MainViewModel(
+                settingsRepository = lumenApplication().container.settingsRepository,
+                sensorRepository = lumenApplication().container.sensorRepository
+            )
         }
         initializer {
-            TodayViewModel(lumenApplication().container.habitRepository)
+            TodayViewModel(
+                repository = lumenApplication().container.habitRepository,
+                stepsToday = lumenApplication().container.sensorRepository.stepsToday,
+                lowLight = lumenApplication().container.sensorRepository.lowLight
+            )
         }
         initializer {
             HabitFormViewModel(
@@ -42,7 +49,8 @@ object AppViewModelProvider {
         initializer {
             SettingsViewModel(
                 settingsRepository = lumenApplication().container.settingsRepository,
-                habitRepository = lumenApplication().container.habitRepository
+                habitRepository = lumenApplication().container.habitRepository,
+                sensorRepository = lumenApplication().container.sensorRepository
             )
         }
         initializer {

@@ -10,11 +10,15 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.ihor.lumen.ui.AppViewModelProvider
 import com.ihor.lumen.ui.LumenApp
 import com.ihor.lumen.ui.MainViewModel
 import com.ihor.lumen.ui.theme.LumenTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -23,11 +27,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.trackSteps()
+            }
+        }
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val darkTheme = state.themeMode.isDark(
                 systemDark = isSystemInDarkTheme(),
-                lowLight = null
+                lowLight = state.lowLight
             )
             DisposableEffect(darkTheme) {
                 enableEdgeToEdge(
@@ -42,6 +51,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshStepPermission()
     }
 
     private companion object {

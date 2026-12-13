@@ -3,6 +3,7 @@ package com.ihor.lumen.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ihor.lumen.data.HabitRepository
+import com.ihor.lumen.data.sensors.SensorRepository
 import com.ihor.lumen.data.settings.SettingsRepository
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
@@ -17,21 +18,39 @@ import java.time.LocalTime
 data class SettingsUiState(
     val isLoading: Boolean = true,
     val settings: UserSettings = UserSettings(),
-    val dataDeleted: Boolean = false
+    val dataDeleted: Boolean = false,
+    val hasLightSensor: Boolean = true,
+    val hasStepCounter: Boolean = true,
+    val stepPermissionGranted: Boolean = true,
+    val lux: Float? = null,
+    val stepsToday: Int? = null
 )
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
-    private val habitRepository: HabitRepository
+    private val habitRepository: HabitRepository,
+    private val sensorRepository: SensorRepository
 ) : ViewModel() {
 
     private val dataDeleted = MutableStateFlow(false)
 
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settings,
-        dataDeleted
-    ) { settings, deleted ->
-        SettingsUiState(isLoading = false, settings = settings, dataDeleted = deleted)
+        dataDeleted,
+        sensorRepository.lux,
+        sensorRepository.stepsToday,
+        sensorRepository.stepPermissionGranted
+    ) { settings, deleted, lux, steps, stepPermission ->
+        SettingsUiState(
+            isLoading = false,
+            settings = settings,
+            dataDeleted = deleted,
+            hasLightSensor = sensorRepository.hasLightSensor,
+            hasStepCounter = sensorRepository.hasStepCounter,
+            stepPermissionGranted = stepPermission,
+            lux = lux,
+            stepsToday = steps
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -54,6 +73,8 @@ class SettingsViewModel(
             dataDeleted.value = true
         }
     }
+
+    fun refreshStepPermission() = sensorRepository.refreshStepPermission()
 
     fun dataDeletedShown() {
         dataDeleted.value = false

@@ -3,6 +3,7 @@ package com.ihor.lumen.ui.today
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -53,9 +54,11 @@ import androidx.window.core.layout.WindowSizeClass
 import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitWithStats
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.HabitProgressBar
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.ProgressRing
+import com.ihor.lumen.ui.components.formatNumber
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -149,6 +152,7 @@ fun TodayContent(
                 ) {
                     TodayHeader(state)
                     TodayProgressCard(state = state, compact = true)
+                    state.steps?.let { StepsCard(steps = it) }
                 }
                 HabitList(
                     state = state,
@@ -198,6 +202,7 @@ private fun HabitList(
     ) {
         if (showProgressCard) {
             item(key = "progress") { TodayProgressCard(state = state, compact = false) }
+            state.steps?.let { steps -> item(key = "steps") { StepsCard(steps = steps) } }
         }
         if (state.habits.isNotEmpty()) {
             item(key = "header") { HabitsHeader(state) }
@@ -304,6 +309,81 @@ private fun TodayProgressCard(state: TodayUiState, compact: Boolean) {
 }
 
 @Composable
+private fun StepsCard(steps: StepsToday, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val stepsText = formatNumber(steps.steps)
+    val detail = steps.target?.let { stringResource(R.string.steps_of_target, formatNumber(it)) }
+        ?: stringResource(R.string.steps_live)
+    val title = stringResource(R.string.steps_today)
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = "$title: $stepsText, $detail"
+            },
+        shape = RoundedCornerShape(28.dp),
+        color = colors.tertiaryContainer
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(colors.tertiary),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_directions_walk),
+                    contentDescription = null,
+                    tint = colors.onTertiary
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onTertiaryContainer
+                )
+                Text(
+                    text = stepsText,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = colors.onTertiaryContainer
+                )
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onTertiaryContainer
+                )
+                steps.target?.let { target ->
+                    HabitProgressBar(
+                        progress = steps.steps.toFloat() / target.coerceAtLeast(1),
+                        color = colors.tertiary,
+                        trackColor = colors.surfaceContainerLowest,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.steps_live_badge),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onTertiary,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(colors.tertiary)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun HabitsHeader(state: TodayUiState) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -358,6 +438,7 @@ private fun lumiMessage(message: LumiMessage): String = when (message) {
     LumiMessage.RestDay -> stringResource(R.string.lumi_rest_day)
     LumiMessage.LetsStart -> stringResource(R.string.lumi_lets_start)
     is LumiMessage.ToGo -> pluralStringResource(R.plurals.lumi_to_go, message.count, message.count)
+    is LumiMessage.WindDown -> pluralStringResource(R.plurals.lumi_wind_down, message.count, message.count)
     LumiMessage.AllDone -> stringResource(R.string.lumi_all_done)
 }
 
