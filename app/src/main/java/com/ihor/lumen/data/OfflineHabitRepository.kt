@@ -5,6 +5,7 @@ import com.ihor.lumen.data.local.HabitDao
 import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitDetail
+import com.ihor.lumen.data.model.HabitHistory
 import com.ihor.lumen.data.model.HabitWithStats
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -22,11 +23,25 @@ class OfflineHabitRepository(
 ) : HabitRepository {
 
     override fun observeHabitsWithStats(today: LocalDate): Flow<List<HabitWithStats>> =
+        observeHabitHistories().map { histories ->
+            histories.map { history ->
+                HabitWithStats(
+                    habit = history.habit,
+                    stats = HabitStatsCalculator.calculate(history.habit, history.amountsByDate, today)
+                )
+            }
+        }
+
+    override fun observeHabitHistories(): Flow<List<HabitHistory>> =
         combine(habitDao.observeAll(), checkInDao.observeDailyTotals()) { habits, totals ->
-            val amountsByHabit = totals.groupBy({ it.habitId }, { it.date to it.total })
+            val totalsByHabit = totals.groupBy { it.habitId }
             habits.map { habit ->
-                val amounts = amountsByHabit[habit.id].orEmpty().toMap()
-                HabitWithStats(habit, HabitStatsCalculator.calculate(habit, amounts, today))
+                val days = totalsByHabit[habit.id].orEmpty()
+                HabitHistory(
+                    habit = habit,
+                    amountsByDate = days.associate { it.date to it.total },
+                    checkInsByDate = days.associate { it.date to it.checkIns }
+                )
             }
         }
 

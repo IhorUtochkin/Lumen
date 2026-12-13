@@ -31,7 +31,7 @@ interface CheckInDao {
     suspend fun photoPathsOn(habitId: Long, date: LocalDate): List<String>
 
     @Query(
-        "SELECT habit_id, date, SUM(amount) AS total FROM check_ins " +
+        "SELECT habit_id, date, SUM(amount) AS total, COUNT(*) AS check_ins FROM check_ins " +
             "GROUP BY habit_id, date ORDER BY date"
     )
     fun observeDailyTotals(): Flow<List<DailyTotal>>

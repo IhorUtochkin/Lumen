@@ -5,6 +5,7 @@ import com.ihor.lumen.data.HabitStatsCalculator
 import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitDetail
+import com.ihor.lumen.data.model.HabitHistory
 import com.ihor.lumen.data.model.HabitWithStats
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,17 @@ class FakeHabitRepository : HabitRepository {
         combine(habitsFlow, checkInsFlow) { habits, checkIns ->
             habits.map { habit ->
                 HabitWithStats(habit, HabitStatsCalculator.calculate(habit, amounts(habit.id, checkIns), today))
+            }
+        }
+
+    override fun observeHabitHistories(): Flow<List<HabitHistory>> =
+        combine(habitsFlow, checkInsFlow) { habits, checkIns ->
+            habits.map { habit ->
+                HabitHistory(
+                    habit = habit,
+                    amountsByDate = amounts(habit.id, checkIns),
+                    checkInsByDate = checkIns.filter { it.habitId == habit.id }.groupingBy { it.date }.eachCount()
+                )
             }
         }
 

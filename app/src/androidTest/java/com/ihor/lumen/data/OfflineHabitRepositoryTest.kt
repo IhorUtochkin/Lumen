@@ -97,6 +97,22 @@ class OfflineHabitRepositoryTest {
     }
 
     @Test
+    fun habitHistories_sumAmountsAndCountCheckInsPerDay() = runTest {
+        val id = repository.addHabit(water)
+        val other = repository.addHabit(water.copy(name = "Read 10 pages"))
+        repository.addCheckIn(checkIn(id, 1, 8))
+        repository.addCheckIn(checkIn(id, 0, 3, hour = 9))
+        repository.addCheckIn(checkIn(id, 0, 2, hour = 14))
+
+        val histories = repository.observeHabitHistories().first().associateBy { it.habit.id }
+
+        assertEquals(mapOf(today to 5, today.minusDays(1) to 8), histories.getValue(id).amountsByDate)
+        assertEquals(mapOf(today to 2, today.minusDays(1) to 1), histories.getValue(id).checkInsByDate)
+        assertTrue(histories.getValue(other).amountsByDate.isEmpty())
+        assertTrue(histories.getValue(other).checkInsByDate.isEmpty())
+    }
+
+    @Test
     fun habitDetail_listsNewestCheckInFirstAndMarksDoneDays() = runTest {
         val id = repository.addHabit(water)
         repository.addCheckIn(checkIn(id, 2, 8))

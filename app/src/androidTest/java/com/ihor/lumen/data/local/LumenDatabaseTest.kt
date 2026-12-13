@@ -133,9 +133,9 @@ class LumenDatabaseTest {
 
         assertEquals(
             setOf(
-                DailyTotal(waterId, today.minusDays(1), 8),
-                DailyTotal(waterId, today, 7),
-                DailyTotal(stepsId, today, 6240)
+                DailyTotal(waterId, today.minusDays(1), 8, checkIns = 1),
+                DailyTotal(waterId, today, 7, checkIns = 2),
+                DailyTotal(stepsId, today, 6240, checkIns = 1)
             ),
             totals.toSet()
         )

@@ -74,7 +74,9 @@ object HabitStatsCalculator {
         return if (scheduled == 0) 0f else done.toFloat() / scheduled
     }
 
-    private fun startDate(habit: Habit, amountsByDate: Map<LocalDate, Int>): LocalDate {
+    fun isDone(habit: Habit, amount: Int): Boolean = amount >= habit.dailyTarget.coerceAtLeast(1)
+
+    fun startDate(habit: Habit, amountsByDate: Map<LocalDate, Int>): LocalDate {
         val firstCheckIn = amountsByDate.keys.minByOrNull { it.toEpochDay() }
         return if (firstCheckIn != null && firstCheckIn.isBefore(habit.createdOn)) {
             firstCheckIn
@@ -84,9 +86,8 @@ object HabitStatsCalculator {
     }
 
     private class Progress(private val habit: Habit, private val amountsByDate: Map<LocalDate, Int>) {
-        private val target = habit.dailyTarget.coerceAtLeast(1)
 
-        fun isDone(day: LocalDate): Boolean = (amountsByDate[day] ?: 0) >= target
+        fun isDone(day: LocalDate): Boolean = HabitStatsCalculator.isDone(habit, amountsByDate[day] ?: 0)
 
         fun isScheduled(day: LocalDate): Boolean = habit.isScheduledOn(day)
     }

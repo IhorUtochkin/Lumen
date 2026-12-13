@@ -3,6 +3,7 @@ package com.ihor.lumen.data
 import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitDetail
+import com.ihor.lumen.data.model.HabitHistory
 import com.ihor.lumen.data.model.HabitWithStats
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -10,6 +11,8 @@ import java.time.LocalDate
 interface HabitRepository {
 
     fun observeHabitsWithStats(today: LocalDate): Flow<List<HabitWithStats>>
+
+    fun observeHabitHistories(): Flow<List<HabitHistory>>
 
     fun observeHabitDetail(id: Long, today: LocalDate): Flow<HabitDetail?>
 

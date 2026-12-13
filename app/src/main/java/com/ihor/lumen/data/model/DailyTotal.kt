@@ -7,5 +7,7 @@ data class DailyTotal(
     @ColumnInfo(name = "habit_id")
     val habitId: Long,
     val date: LocalDate,
-    val total: Int
+    val total: Int,
+    @ColumnInfo(name = "check_ins")
+    val checkIns: Int
 )

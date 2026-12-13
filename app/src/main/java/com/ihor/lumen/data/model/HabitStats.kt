@@ -15,6 +15,12 @@ data class HabitWithStats(
     val stats: HabitStats
 )
 
+data class HabitHistory(
+    val habit: Habit,
+    val amountsByDate: Map<LocalDate, Int>,
+    val checkInsByDate: Map<LocalDate, Int>
+)
+
 data class HabitDetail(
     val habit: Habit,
     val checkIns: List<CheckIn>,
