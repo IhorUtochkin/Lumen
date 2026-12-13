@@ -21,6 +21,15 @@ interface CheckInDao {
     @Query("DELETE FROM check_ins WHERE habit_id = :habitId AND date = :date")
     suspend fun deleteForDate(habitId: Long, date: LocalDate)
 
+    @Query("SELECT photo_path FROM check_ins WHERE habit_id = :habitId AND photo_path IS NOT NULL")
+    suspend fun photoPaths(habitId: Long): List<String>
+
+    @Query(
+        "SELECT photo_path FROM check_ins " +
+            "WHERE habit_id = :habitId AND date = :date AND photo_path IS NOT NULL"
+    )
+    suspend fun photoPathsOn(habitId: Long, date: LocalDate): List<String>
+
     @Query(
         "SELECT habit_id, date, SUM(amount) AS total FROM check_ins " +
             "GROUP BY habit_id, date ORDER BY date"

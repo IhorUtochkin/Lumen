@@ -146,6 +146,11 @@ val surfaceContainerDark = Color(0xFF201F25)
 val surfaceContainerHighDark = Color(0xFF2A292F)
 val surfaceContainerHighestDark = Color(0xFF35343A)
 
+val primaryFixed = Color(0xFFFFDEA5)
+val primaryFixedDim = Color(0xFFECC06C)
+val onPrimaryFixed = Color(0xFF271900)
+val onPrimaryFixedVariant = Color(0xFF5D4200)
+
 val primaryDarkMediumContrast = Color(0xFFFFD78E)
 val onPrimaryDarkMediumContrast = Color(0xFF332300)
 val primaryContainerDarkMediumContrast = Color(0xFFB28B3D)

@@ -50,7 +50,7 @@ fun LumenNavHost(
             )
         }
         composable<CheckInRoute> {
-            CheckInScreen(onBack = dropUnlessResumed { navController.navigateUp() })
+            CheckInScreen(onClose = dropUnlessResumed { navController.navigateUp() })
         }
     }
 }

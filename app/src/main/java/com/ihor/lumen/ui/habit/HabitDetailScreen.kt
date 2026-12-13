@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
+import coil3.compose.AsyncImage
 import com.ihor.lumen.R
 import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
@@ -71,6 +73,7 @@ import com.ihor.lumen.ui.components.formatTime
 import com.ihor.lumen.ui.components.labelRes
 import com.ihor.lumen.ui.components.rememberPatternFormatter
 import com.ihor.lumen.ui.components.weekStartingOn
+import java.io.File
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -445,8 +448,14 @@ private fun CheckInRow(habit: Habit, checkIn: CheckIn, today: LocalDate) {
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_image),
-                    contentDescription = stringResource(R.string.cd_check_in_photo),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiaryContainer
+                )
+                AsyncImage(
+                    model = File(checkIn.photoPath),
+                    contentDescription = stringResource(R.string.cd_check_in_photo),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -556,7 +565,9 @@ private fun checkInTitle(checkIn: CheckIn, today: LocalDate): String {
 
 @Composable
 private fun checkInDetail(habit: Habit, checkIn: CheckIn): String {
-    val amount = if (habit.unit.isBlank() && habit.dailyTarget <= 1) {
+    val amount = if (checkIn.amount == 0) {
+        stringResource(R.string.check_in_extra)
+    } else if (habit.unit.isBlank() && habit.dailyTarget <= 1) {
         stringResource(R.string.check_in_done)
     } else {
         stringResource(R.string.check_in_amount, formatNumber(checkIn.amount), habit.unit).trim()

@@ -6,14 +6,19 @@ import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitDetail
 import com.ihor.lumen.data.model.HabitWithStats
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 class OfflineHabitRepository(
     private val habitDao: HabitDao,
-    private val checkInDao: CheckInDao
+    private val checkInDao: CheckInDao,
+    private val photoStore: PhotoStore,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : HabitRepository {
 
     override fun observeHabitsWithStats(today: LocalDate): Flow<List<HabitWithStats>> =
@@ -52,14 +57,31 @@ class OfflineHabitRepository(
 
     override suspend fun updateHabit(habit: Habit) = habitDao.update(habit)
 
-    override suspend fun deleteHabit(habit: Habit) = habitDao.delete(habit)
+    override suspend fun deleteHabit(habit: Habit) {
+        val photos = checkInDao.photoPaths(habit.id)
+        habitDao.delete(habit)
+        deletePhotos(photos)
+    }
 
     override suspend fun addCheckIn(checkIn: CheckIn): Long = checkInDao.insert(checkIn)
 
-    override suspend fun deleteCheckIn(checkIn: CheckIn) = checkInDao.delete(checkIn)
+    override suspend fun deleteCheckIn(checkIn: CheckIn) {
+        checkInDao.delete(checkIn)
+        deletePhotos(listOfNotNull(checkIn.photoPath))
+    }
 
-    override suspend fun clearCheckIns(habitId: Long, date: LocalDate) =
+    override suspend fun clearCheckIns(habitId: Long, date: LocalDate) {
+        val photos = checkInDao.photoPathsOn(habitId, date)
         checkInDao.deleteForDate(habitId, date)
+        deletePhotos(photos)
+    }
 
-    override suspend fun deleteAllData() = habitDao.deleteAll()
+    override suspend fun deleteAllData() {
+        habitDao.deleteAll()
+        withContext(ioDispatcher) { photoStore.deleteAll() }
+    }
+
+    private suspend fun deletePhotos(paths: List<String>) {
+        if (paths.isNotEmpty()) withContext(ioDispatcher) { photoStore.delete(paths) }
+    }
 }

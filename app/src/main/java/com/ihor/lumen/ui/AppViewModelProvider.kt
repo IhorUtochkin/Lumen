@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ihor.lumen.LumenApplication
+import com.ihor.lumen.ui.checkin.CheckInViewModel
 import com.ihor.lumen.ui.habit.HabitDetailViewModel
 import com.ihor.lumen.ui.habit.HabitFormViewModel
 import com.ihor.lumen.ui.today.TodayViewModel
@@ -25,6 +26,13 @@ object AppViewModelProvider {
             HabitDetailViewModel(
                 savedStateHandle = createSavedStateHandle(),
                 repository = lumenApplication().container.habitRepository
+            )
+        }
+        initializer {
+            CheckInViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                repository = lumenApplication().container.habitRepository,
+                photoStore = lumenApplication().container.photoStore
             )
         }
     }

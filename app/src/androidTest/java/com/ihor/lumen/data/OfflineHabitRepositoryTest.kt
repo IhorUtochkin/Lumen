@@ -18,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 
@@ -26,6 +27,7 @@ class OfflineHabitRepositoryTest {
 
     private lateinit var database: LumenDatabase
     private lateinit var repository: HabitRepository
+    private val photoStore = RecordingPhotoStore()
 
     private val today = LocalDate.of(2026, 12, 12)
 
@@ -38,11 +40,18 @@ class OfflineHabitRepositoryTest {
         createdOn = today.minusDays(30)
     )
 
-    private fun checkIn(habitId: Long, daysAgo: Long, amount: Int, hour: Int = 20) = CheckIn(
+    private fun checkIn(
+        habitId: Long,
+        daysAgo: Long,
+        amount: Int,
+        hour: Int = 20,
+        photoPath: String? = null
+    ) = CheckIn(
         habitId = habitId,
         date = today.minusDays(daysAgo),
         loggedAt = Instant.parse("2026-12-12T%02d:00:00Z".format(hour)).minusSeconds(daysAgo * 86_400),
-        amount = amount
+        amount = amount,
+        photoPath = photoPath
     )
 
     @Before
@@ -51,7 +60,7 @@ class OfflineHabitRepositoryTest {
             ApplicationProvider.getApplicationContext(),
             LumenDatabase::class.java
         ).build()
-        repository = OfflineHabitRepository(database.habitDao(), database.checkInDao())
+        repository = OfflineHabitRepository(database.habitDao(), database.checkInDao(), photoStore)
     }
 
     @After
@@ -130,5 +139,66 @@ class OfflineHabitRepositoryTest {
 
         repository.deleteAllData()
         assertFalse(repository.hasHabits())
+    }
+
+    @Test
+    fun deleteHabit_deletesItsPhotosOnly() = runTest {
+        val id = repository.addHabit(water)
+        val other = repository.addHabit(water.copy(name = "Read 10 pages"))
+        repository.addCheckIn(checkIn(id, 1, 8, photoPath = "photos/a.jpg"))
+        repository.addCheckIn(checkIn(id, 0, 8))
+        repository.addCheckIn(checkIn(other, 0, 1, photoPath = "photos/b.jpg"))
+
+        repository.deleteHabit(water.copy(id = id))
+
+        assertEquals(listOf("photos/a.jpg"), photoStore.deleted)
+    }
+
+    @Test
+    fun clearCheckIns_deletesThatDaysPhotos() = runTest {
+        val id = repository.addHabit(water)
+        repository.addCheckIn(checkIn(id, 1, 8, photoPath = "photos/yesterday.jpg"))
+        repository.addCheckIn(checkIn(id, 0, 8, photoPath = "photos/today.jpg"))
+
+        repository.clearCheckIns(id, today)
+
+        assertEquals(listOf("photos/today.jpg"), photoStore.deleted)
+    }
+
+    @Test
+    fun deleteCheckIn_deletesItsPhoto() = runTest {
+        val id = repository.addHabit(water)
+        val checkInId = repository.addCheckIn(checkIn(id, 0, 8, photoPath = "photos/today.jpg"))
+
+        repository.deleteCheckIn(checkIn(id, 0, 8, photoPath = "photos/today.jpg").copy(id = checkInId))
+
+        assertEquals(listOf("photos/today.jpg"), photoStore.deleted)
+        assertEquals(0, repository.observeHabitsWithStats(today).first().single().stats.todayAmount)
+    }
+
+    @Test
+    fun deleteAllData_clearsThePhotoStore() = runTest {
+        repository.addHabit(water)
+
+        repository.deleteAllData()
+
+        assertEquals(1, photoStore.deleteAllCalls)
+    }
+
+    private class RecordingPhotoStore : PhotoStore {
+        val deleted = mutableListOf<String>()
+        var deleteAllCalls = 0
+
+        override fun newPhotoFile(extension: String): File = File("photos/new.$extension")
+
+        override fun importPhoto(uri: String): String? = null
+
+        override fun delete(paths: Collection<String>) {
+            deleted += paths
+        }
+
+        override fun deleteAll() {
+            deleteAllCalls++
+        }
     }
 }

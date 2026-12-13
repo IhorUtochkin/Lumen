@@ -99,6 +99,16 @@ class HabitDetailContentTest {
     }
 
     @Test
+    fun checkInAfterTheTargetIsShownAsExtra() {
+        val extra = state.recentCheckIns.single().copy(id = 2, amount = 0, note = null)
+        show(state.copy(recentCheckIns = listOf(extra)))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.check_in_extra))
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun noCheckInsShowsAHint() {
         show(state.copy(recentCheckIns = emptyList()))
 

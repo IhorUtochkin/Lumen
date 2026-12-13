@@ -119,6 +119,31 @@
         <item quantity="other">This removes the habit and its %d-day streak, including all check-ins and photos.</item>
     </plurals>
 
+    <string name="check_in_title">Check in · %1$s</string>
+    <string name="check_in_hint_water">Snap your glass, or skip the photo</string>
+    <string name="check_in_hint_walk">Snap the view from your walk, or skip the photo</string>
+    <string name="check_in_hint_sleep">Snap your wind-down, or skip the photo</string>
+    <string name="check_in_hint_mindfulness">Snap your calm spot, or skip the photo</string>
+    <string name="check_in_hint_reading">Snap your book, or skip the photo</string>
+    <string name="check_in_hint_workout">Snap your workout, or skip the photo</string>
+    <string name="check_in_mood_label">How do you feel?</string>
+    <string name="check_in_note">Note (optional)</string>
+    <string name="check_in_note_support">Saved with today\'s check-in</string>
+    <string name="check_in_extra">Extra check-in</string>
+    <string name="action_save_check_in">Save check-in</string>
+    <string name="action_allow_camera">Allow camera</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="camera_permission_needed">Allow the camera to add a photo, or save without one.</string>
+    <string name="camera_permission_blocked">Camera access is off. Turn it on in settings, or save without a photo.</string>
+    <string name="camera_unavailable">No camera available. Pick a photo from the gallery, or save without one.</string>
+    <string name="photo_failed">Couldn\'t save the photo. Try again.</string>
+    <string name="cd_take_photo">Take photo</string>
+    <string name="cd_retake_photo">Retake photo</string>
+    <string name="cd_pick_photo">Choose from gallery</string>
+    <string name="cd_switch_camera">Switch camera</string>
+    <string name="cd_flash">Flash</string>
+    <string name="cd_check_in_photo_preview">Photo for this check-in</string>
+
     <string name="mood_awful">Awful</string>
     <string name="mood_bad">Bad</string>
     <string name="mood_okay">Okay</string>
