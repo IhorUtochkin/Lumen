@@ -66,6 +66,7 @@ import com.ihor.lumen.data.model.HabitStats
 import com.ihor.lumen.ui.AppViewModelProvider
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
+import com.ihor.lumen.ui.components.StatTile
 import com.ihor.lumen.ui.components.currentLocale
 import com.ihor.lumen.ui.components.drawableRes
 import com.ihor.lumen.ui.components.formatNumber
@@ -364,36 +365,6 @@ private fun StatsRow(stats: HabitStats) {
             label = stringResource(R.string.stat_last_30_days),
             modifier = tile
         )
-    }
-}
-
-@Composable
-private fun StatTile(icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.semantics(mergeDescendants = true) {},
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }
 

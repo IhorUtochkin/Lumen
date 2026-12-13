@@ -6,8 +6,8 @@ import com.ihor.lumen.data.HabitRepository
 import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.HabitWithStats
 import com.ihor.lumen.ui.components.MascotMood
+import com.ihor.lumen.ui.minuteTicks
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,7 +26,7 @@ import java.time.LocalDateTime
 class TodayViewModel(
     private val repository: HabitRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
-    moments: Flow<LocalDateTime> = everyMinute(clock)
+    moments: Flow<LocalDateTime> = minuteTicks(clock)
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -107,13 +106,5 @@ class TodayViewModel(
     companion object {
         const val GLOWING_STREAK_DAYS = 7
         private const val STOP_TIMEOUT_MILLIS = 5_000L
-        private const val TICK_MILLIS = 60_000L
-
-        private fun everyMinute(clock: Clock): Flow<LocalDateTime> = flow {
-            while (true) {
-                emit(LocalDateTime.now(clock))
-                delay(TICK_MILLIS)
-            }
-        }
     }
 }

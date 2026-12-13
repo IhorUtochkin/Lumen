@@ -42,3 +42,10 @@ fun formatNumber(value: Number): String {
     val format = remember(locale) { NumberFormat.getIntegerInstance(locale) }
     return format.format(value)
 }
+
+@Composable
+fun formatPercent(fraction: Float): String {
+    val locale = currentLocale()
+    val format = remember(locale) { NumberFormat.getPercentInstance(locale) }
+    return format.format(fraction)
+}
