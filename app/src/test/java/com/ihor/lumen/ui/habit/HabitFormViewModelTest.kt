@@ -7,6 +7,7 @@ import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.data.model.HabitTracking
 import com.ihor.lumen.testing.FakeHabitRepository
 import com.ihor.lumen.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,6 +18,7 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneOffset
 
 class HabitFormViewModelTest {
@@ -38,6 +40,17 @@ class HabitFormViewModelTest {
         assertFalse(state.isLoading)
         assertEquals(HabitForm(), state.form)
         assertTrue(state.errors.isEmpty())
+    }
+
+    @Test
+    fun reminderTimeComesFromSettings() {
+        val reminderTimes = MutableStateFlow(LocalTime.of(7, 45))
+        val viewModel = HabitFormViewModel(SavedStateHandle(), repository, clock, reminderTimes)
+        assertEquals(LocalTime.of(7, 45), viewModel.uiState.value.reminderTime)
+
+        reminderTimes.value = LocalTime.of(21, 30)
+
+        assertEquals(LocalTime.of(21, 30), viewModel.uiState.value.reminderTime)
     }
 
     @Test

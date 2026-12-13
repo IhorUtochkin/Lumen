@@ -8,6 +8,9 @@ import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.testing.FakeHabitRepository
 import com.ihor.lumen.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -22,6 +25,7 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneOffset
 
@@ -136,12 +140,28 @@ class HabitDetailViewModelTest {
         assertEquals(LocalDate.of(2026, 3, 1), HabitCalendar.startDate(habit, emptyList()))
     }
 
+    @Test
+    fun reminderTimeFollowsSettings() = runTest {
+        val id = repository.addHabit(habit())
+        val reminderTimes = MutableStateFlow(LocalTime.of(20, 0))
+        val viewModel = observedViewModel(id, reminderTimes)
+        assertEquals(LocalTime.of(20, 0), viewModel.uiState.value.reminderTime)
+
+        reminderTimes.value = LocalTime.of(7, 45)
+
+        assertEquals(LocalTime.of(7, 45), viewModel.uiState.value.reminderTime)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun TestScope.observedViewModel(habitId: Long): HabitDetailViewModel {
+    private fun TestScope.observedViewModel(
+        habitId: Long,
+        reminderTimes: Flow<LocalTime> = flowOf(LocalTime.of(20, 0))
+    ): HabitDetailViewModel {
         val viewModel = HabitDetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf(HabitDetailViewModel.HABIT_ID_KEY to habitId)),
             repository = repository,
-            clock = clock
+            clock = clock,
+            reminderTimes = reminderTimes
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
