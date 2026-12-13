@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.ihor.lumen.ui.AppViewModelProvider
 import com.ihor.lumen.ui.LumenApp
 import com.ihor.lumen.ui.MainViewModel
+import com.ihor.lumen.ui.onboarding.OnboardingScreen
 import com.ihor.lumen.ui.theme.LumenTheme
 import kotlinx.coroutines.launch
 
@@ -47,7 +49,9 @@ class MainActivity : ComponentActivity() {
             }
             LumenTheme(darkTheme = darkTheme) {
                 if (!state.isLoading) {
-                    LumenApp()
+                    Crossfade(targetState = state.onboardingDone, label = "onboarding") { onboardingDone ->
+                        if (onboardingDone) LumenApp() else OnboardingScreen()
+                    }
                 }
             }
         }

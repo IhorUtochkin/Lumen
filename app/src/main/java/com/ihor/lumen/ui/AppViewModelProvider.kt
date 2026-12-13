@@ -10,6 +10,7 @@ import com.ihor.lumen.ui.checkin.CheckInViewModel
 import com.ihor.lumen.ui.habit.HabitDetailViewModel
 import com.ihor.lumen.ui.habit.HabitFormViewModel
 import com.ihor.lumen.ui.insights.InsightsViewModel
+import com.ihor.lumen.ui.onboarding.OnboardingViewModel
 import com.ihor.lumen.ui.settings.SettingsViewModel
 import com.ihor.lumen.ui.today.TodayViewModel
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,14 @@ object AppViewModelProvider {
         initializer {
             MainViewModel(
                 settingsRepository = lumenApplication().container.settingsRepository,
+                sensorRepository = lumenApplication().container.sensorRepository
+            )
+        }
+        initializer {
+            OnboardingViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                settingsRepository = lumenApplication().container.settingsRepository,
+                habitRepository = lumenApplication().container.habitRepository,
                 sensorRepository = lumenApplication().container.sensorRepository
             )
         }

@@ -185,6 +185,26 @@
 
     <string name="action_ok">OK</string>
     <string name="action_allow">Allow</string>
+    <string name="onboarding_title">Hi, I\'m Lumi!</string>
+    <string name="onboarding_body">I glow brighter every day you keep a habit. Pick a few to start with. You can change them any time.</string>
+    <string name="onboarding_starter_habits">Starter habits</string>
+    <string name="onboarding_steps_title">Count my steps</string>
+    <string name="onboarding_steps_body">Lets your step counter tick off walking habits for you. Nothing leaves your phone.</string>
+    <string name="onboarding_steps_missing">This phone has no step counter, so walks are logged by hand.</string>
+    <string name="onboarding_steps_allowed">Allowed</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_skip">Skip for now</string>
+    <string name="starter_drink_water">Drink water</string>
+    <string name="starter_walk">Walk 8,000 steps</string>
+    <string name="starter_read">Read 10 pages</string>
+    <string name="starter_sleep">Sleep by 23:00</string>
+    <string name="starter_stretch">Stretch 5 min</string>
+    <string name="starter_meditate">Meditate</string>
+    <string name="unit_glasses">glasses</string>
+    <string name="unit_steps">steps</string>
+    <string name="unit_pages">pages</string>
+    <string name="unit_nights">night</string>
+    <string name="unit_minutes">min</string>
     <string name="settings_appearance">Appearance</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
