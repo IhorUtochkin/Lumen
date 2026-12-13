@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.ihor.lumen.R
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.fadingVerticalScroll
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.rememberStepPermissionRequest
@@ -93,7 +94,7 @@ fun OnboardingContent(
                     modifier = Modifier
                         .weight(0.8f)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
+                        .fadingVerticalScroll(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -103,7 +104,7 @@ fun OnboardingContent(
                     modifier = Modifier
                         .weight(1.2f)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll()
                         .padding(vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
                 ) {
@@ -128,7 +129,7 @@ fun OnboardingContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll()
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {

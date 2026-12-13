@@ -68,6 +68,7 @@ import com.ihor.lumen.data.sensors.postNotificationsPermission
 import com.ihor.lumen.data.settings.ReminderCheckResult
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.fadingVerticalScroll
 import com.ihor.lumen.ui.components.CheckSwitch
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
@@ -184,7 +185,7 @@ fun SettingsContent(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll()
                         .padding(bottom = 16.dp)
                 ) {
                     SettingsTitle()
@@ -195,7 +196,7 @@ fun SettingsContent(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll()
                         .padding(bottom = 16.dp)
                 ) {
                     reminders()
@@ -207,7 +208,7 @@ fun SettingsContent(
                 modifier = Modifier
                     .padding(innerPadding)
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .fadingVerticalScroll()
                     .padding(bottom = 16.dp)
             ) {
                 SettingsTitle()

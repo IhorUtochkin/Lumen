@@ -18,6 +18,7 @@ Built with Kotlin and Jetpack Compose for the Year 3 Mobile Application Developm
 | Photo check-in | CameraX viewfinder, front/back camera, gallery import through the Photo Picker, mood and a note. |
 | Insights | Week, month and all-time completion, best streak, check-in count, a bar chart and a per-habit list. |
 | Settings | Theme (System, Light, Dark, Adaptive), daily reminder and time, sensor switches, background check with "Run now", delete all data. Saved with DataStore. |
+| Motion | The check button fills, draws its tick and throws sparks. Counts and stats roll to new values, Lumi floats with a pulsing glow, and Lumi's messages fade in word by word. Confetti bursts when the last habit of the day is done, form errors shake, and scrolling screens fade at their edges. |
 
 Every screen has a portrait and a landscape layout (navigation bar in portrait, navigation rail in landscape), and works in light and dark theme.
 

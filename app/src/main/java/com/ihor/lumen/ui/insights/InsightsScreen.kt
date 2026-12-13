@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.ihor.lumen.R
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.fadingVerticalScroll
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMessage
 import com.ihor.lumen.ui.components.MascotMood
@@ -104,7 +105,7 @@ fun InsightsContent(
                         modifier = Modifier
                             .width(340.dp)
                             .fillMaxHeight()
-                            .verticalScroll(rememberScrollState()),
+                            .fadingVerticalScroll(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         MascotMessage(mood = state.mood, message = insightsMessage(state.message))
@@ -124,7 +125,7 @@ fun InsightsContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll()
                         .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -153,7 +154,7 @@ private fun InsightsEmptyState(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .fadingVerticalScroll()
             .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

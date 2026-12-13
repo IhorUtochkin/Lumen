@@ -64,6 +64,7 @@ import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitStats
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.fadingVerticalScroll
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.StatTile
@@ -189,7 +190,7 @@ fun HabitDetailContent(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
+                            .fadingVerticalScroll(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         HabitSummary(habit, state.reminderTime, compact = true)
@@ -208,7 +209,7 @@ fun HabitDetailContent(
                     Modifier
                         .width(340.dp)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll()
                 ) {
                     HabitCalendarCard(
                         calendar = calendar,
@@ -224,7 +225,7 @@ fun HabitDetailContent(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .consumeWindowInsets(innerPadding)
-                    .verticalScroll(rememberScrollState())
+                    .fadingVerticalScroll()
                     .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

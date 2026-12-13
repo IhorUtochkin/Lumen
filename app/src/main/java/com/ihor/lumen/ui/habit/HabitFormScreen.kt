@@ -41,10 +41,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -67,6 +70,9 @@ import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.ui.AppViewModelProvider
+import com.ihor.lumen.ui.components.ShakeState
+import com.ihor.lumen.ui.components.shake
+import com.ihor.lumen.ui.components.fadingVerticalScroll
 import com.ihor.lumen.ui.components.CheckSwitch
 import com.ihor.lumen.ui.components.currentLocale
 import com.ihor.lumen.ui.components.drawableRes
@@ -74,6 +80,7 @@ import com.ihor.lumen.ui.components.formatTime
 import com.ihor.lumen.ui.components.labelRes
 import com.ihor.lumen.ui.components.weekStartingOn
 import java.time.DayOfWeek
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.format.TextStyle
 
@@ -122,6 +129,9 @@ fun HabitFormContent(
     val wide = currentWindowAdaptiveInfo().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val nameFocus = remember { FocusRequester() }
+    val shake = remember { ShakeState() }
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
     var focusedOnce by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.isLoading) {
@@ -148,7 +158,15 @@ fun HabitFormContent(
                     }
                 },
                 actions = {
-                    TextButton(onClick = onSave, enabled = !state.isLoading && !state.isSaving) {
+                    TextButton(
+                        onClick = {
+                            if (state.form.validate().isNotEmpty()) {
+                                haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                                scope.launch { shake.shake() }
+                            }
+                            onSave()
+                        },
+                        enabled = !state.isLoading && !state.isSaving) {
                         Text(stringResource(R.string.action_save))
                     }
                 }
@@ -163,7 +181,7 @@ fun HabitFormContent(
             .padding(innerPadding)
             .consumeWindowInsets(innerPadding)
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .fadingVerticalScroll()
 
         val nameField = @Composable {
             FormTextField(
@@ -179,16 +197,19 @@ fun HabitFormContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(nameFocus)
+                    .shake(shake, FormError.NAME_REQUIRED in errors)
             )
         }
         val targetFields = @Composable {
-            TargetFields(
-                target = form.target,
-                unit = form.unit,
-                targetError = FormError.TARGET_INVALID in errors,
-                onTargetChange = onTargetChange,
-                onUnitChange = onUnitChange
-            )
+            Box(Modifier.shake(shake, FormError.TARGET_INVALID in errors)) {
+                TargetFields(
+                    target = form.target,
+                    unit = form.unit,
+                    targetError = FormError.TARGET_INVALID in errors,
+                    onTargetChange = onTargetChange,
+                    onUnitChange = onUnitChange
+                )
+            }
         }
         val reminder = @Composable {
             ReminderCard(
@@ -210,11 +231,13 @@ fun HabitFormContent(
         }
         val daysSection = @Composable {
             FormSection(stringResource(R.string.form_repeat_on), sectionGap) {
-                DayPicker(
-                    selected = form.repeatDays,
-                    showError = FormError.DAYS_REQUIRED in errors,
-                    onToggle = onDayToggle
-                )
+                Box(Modifier.shake(shake, FormError.DAYS_REQUIRED in errors)) {
+                    DayPicker(
+                        selected = form.repeatDays,
+                        showError = FormError.DAYS_REQUIRED in errors,
+                        onToggle = onDayToggle
+                    )
+                }
             }
         }
 
