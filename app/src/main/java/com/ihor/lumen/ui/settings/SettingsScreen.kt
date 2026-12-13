@@ -1,12 +1,6 @@
 package com.ihor.lumen.ui.settings
 
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import android.text.format.DateFormat
-import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -64,13 +58,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.ihor.lumen.R
 import com.ihor.lumen.data.sensors.LightLevel
-import com.ihor.lumen.data.sensors.activityRecognitionPermission
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.ui.AppViewModelProvider
@@ -79,6 +71,7 @@ import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.formatNumber
 import com.ihor.lumen.ui.components.formatTime
+import com.ihor.lumen.ui.components.rememberStepPermissionRequest
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
@@ -387,35 +380,6 @@ private fun themeCaption(state: SettingsUiState): String {
 
 @Composable
 private fun formatLux(lux: Float): String = formatNumber(lux.roundToInt())
-
-@Composable
-private fun rememberStepPermissionRequest(onResult: () -> Unit): () -> Unit {
-    val permission = remember { activityRecognitionPermission() }
-    val activity = LocalActivity.current
-    var asked by rememberSaveable { mutableStateOf(false) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        onResult()
-    }
-    return remember(permission, activity, launcher) {
-        {
-            if (permission != null) {
-                val blocked = asked && activity != null &&
-                    !ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)
-                if (blocked && activity != null) {
-                    activity.startActivity(
-                        Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", activity.packageName, null)
-                        )
-                    )
-                } else {
-                    asked = true
-                    launcher.launch(permission)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun DataSection(onDelete: () -> Unit) {
