@@ -8,6 +8,7 @@ import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
+import com.ihor.lumen.data.model.HabitTracking
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -37,6 +38,16 @@ class OfflineHabitRepositoryTest {
         category = HabitCategory.HEALTH,
         dailyTarget = 8,
         unit = "glasses",
+        createdOn = today.minusDays(30)
+    )
+
+    private val walk = Habit(
+        name = "Walk 8,000 steps",
+        icon = HabitIcon.WALK,
+        category = HabitCategory.FITNESS,
+        dailyTarget = 8_000,
+        unit = "steps",
+        tracking = HabitTracking.STEP_COUNTER,
         createdOn = today.minusDays(30)
     )
 
@@ -200,6 +211,40 @@ class OfflineHabitRepositoryTest {
 
         assertEquals(1, photoStore.deleteAllCalls)
     }
+
+    @Test
+    fun syncSteps_logsAndUpdatesOneSensorCheckIn() = runTest {
+        val walkId = repository.addHabit(walk)
+        val waterId = repository.addHabit(water)
+
+        repository.syncSteps(today, 0, Instant.parse("2026-12-12T08:00:00Z"))
+        assertEquals(0, stats(walkId).todayAmount)
+
+        repository.syncSteps(today, 3_000, Instant.parse("2026-12-12T09:00:00Z"))
+        repository.syncSteps(today, 8_400, Instant.parse("2026-12-12T18:00:00Z"))
+
+        val walkStats = stats(walkId)
+        assertEquals(8_400, walkStats.todayAmount)
+        assertTrue(walkStats.doneToday)
+        assertEquals(0, stats(waterId).todayAmount)
+        val sensorCheckIn = database.checkInDao().sensorCheckIn(walkId, today)
+        assertEquals(8_400, sensorCheckIn?.amount)
+        assertEquals(Instant.parse("2026-12-12T18:00:00Z"), sensorCheckIn?.loggedAt)
+    }
+
+    @Test
+    fun syncSteps_keepsManualCheckInsApart() = runTest {
+        val walkId = repository.addHabit(walk)
+        repository.addCheckIn(checkIn(walkId, 0, 1_000))
+
+        repository.syncSteps(today, 2_000, Instant.parse("2026-12-12T10:00:00Z"))
+
+        assertEquals(3_000, stats(walkId).todayAmount)
+        assertFalse(database.checkInDao().sensorCheckIn(walkId, today) == null)
+    }
+
+    private suspend fun stats(habitId: Long) =
+        repository.observeHabitsWithStats(today).first().single { it.habit.id == habitId }.stats
 
     private class RecordingPhotoStore : PhotoStore {
         val deleted = mutableListOf<String>()

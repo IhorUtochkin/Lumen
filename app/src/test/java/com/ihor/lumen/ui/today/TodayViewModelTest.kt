@@ -4,6 +4,7 @@ import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
+import com.ihor.lumen.data.model.HabitTracking
 import com.ihor.lumen.testing.FakeHabitRepository
 import com.ihor.lumen.testing.MainDispatcherRule
 import com.ihor.lumen.ui.components.MascotMood
@@ -35,6 +36,8 @@ class TodayViewModelTest {
     private val clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
     private val moments = MutableStateFlow(now)
     private val repository = FakeHabitRepository()
+    private val stepsToday = MutableStateFlow<Int?>(null)
+    private val lowLight = MutableStateFlow<Boolean?>(null)
 
     @Test
     fun startsInLoadingState() {
@@ -190,9 +193,49 @@ class TodayViewModelTest {
         assertEquals(1, state.streakDays)
     }
 
+    @Test
+    fun stepsCardUsesTheStepHabitTarget() = runTest {
+        repository.addHabit(habit("Walk", target = 8000).copy(tracking = HabitTracking.STEP_COUNTER))
+        val viewModel = observedViewModel()
+        assertNull(viewModel.uiState.value.steps)
+
+        stepsToday.value = 6240
+
+        assertEquals(StepsToday(steps = 6240, target = 8000), viewModel.uiState.value.steps)
+    }
+
+    @Test
+    fun stepsCardWithoutStepHabitHasNoTarget() = runTest {
+        repository.addHabit(habit("Water"))
+        stepsToday.value = 120
+
+        val viewModel = observedViewModel()
+
+        assertEquals(StepsToday(steps = 120, target = null), viewModel.uiState.value.steps)
+    }
+
+    @Test
+    fun lowLightMakesLumiSleepy() = runTest {
+        repository.addHabit(habit("Water"))
+        repository.addHabit(habit("Read"))
+        val viewModel = observedViewModel()
+
+        lowLight.value = true
+
+        val state = viewModel.uiState.value
+        assertTrue(state.lowLight)
+        assertEquals(MascotMood.SLEEPY, state.mood)
+        assertEquals(LumiMessage.WindDown(2), state.message)
+
+        lowLight.value = false
+
+        assertEquals(MascotMood.HAPPY, viewModel.uiState.value.mood)
+        assertEquals(LumiMessage.LetsStart, viewModel.uiState.value.message)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun TestScope.observedViewModel(): TodayViewModel {
-        val viewModel = TodayViewModel(repository, clock, moments)
+        val viewModel = TodayViewModel(repository, clock, moments, stepsToday, lowLight)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
         }

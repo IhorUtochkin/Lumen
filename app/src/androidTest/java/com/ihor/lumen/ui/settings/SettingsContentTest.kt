@@ -2,6 +2,7 @@ package com.ihor.lumen.ui.settings
 
 import android.text.format.DateFormat
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ihor.lumen.R
+import com.ihor.lumen.data.sensors.LightLevel
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.ui.theme.LumenTheme
@@ -47,7 +49,7 @@ class SettingsContentTest {
     fun captionDescribesTheChosenTheme() {
         show(state.copy(settings = UserSettings(themeMode = ThemeMode.ADAPTIVE)))
 
-        composeTestRule.onNodeWithText(context.getString(R.string.settings_theme_adaptive_caption))
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_theme_adaptive_caption, LightLevel.DARK_BELOW_LUX))
             .assertIsDisplayed()
     }
 
@@ -111,6 +113,43 @@ class SettingsContentTest {
             .let { assertTrue(it.isEmpty()) }
     }
 
+    @Test
+    fun sensorRowsShowLiveReadings() {
+        show(state.copy(lux = 12f, stepsToday = 6240))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_light_sensor_lux, "12"))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.settings_step_counter_steps, 6240, "6,240")
+        ).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun missingSensorDisablesItsSwitch() {
+        show(state.copy(hasLightSensor = false))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_light_sensor_missing))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_light_sensor))
+            .assertIsOff()
+            .assertIsNotEnabled()
+    }
+
+    @Test
+    fun stepCounterAsksForPermission() {
+        var asked = false
+        show(state.copy(stepPermissionGranted = false), onAllowStepCounter = { asked = true })
+
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_step_counter_needs_permission))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.action_allow)).performClick()
+
+        assertTrue(asked)
+    }
+
     private fun time(value: LocalTime): String {
         val locale = Locale.getDefault()
         val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
@@ -122,7 +161,8 @@ class SettingsContentTest {
         onThemeModeChange: (ThemeMode) -> Unit = {},
         onRemindersChange: (Boolean) -> Unit = {},
         onReminderTimeChange: (LocalTime) -> Unit = {},
-        onDeleteAllData: () -> Unit = {}
+        onDeleteAllData: () -> Unit = {},
+        onAllowStepCounter: () -> Unit = {}
     ) {
         composeTestRule.setContent {
             LumenTheme {
@@ -133,7 +173,8 @@ class SettingsContentTest {
                     onReminderTimeChange = onReminderTimeChange,
                     onStepCounterChange = {},
                     onLightSensorChange = {},
-                    onDeleteAllData = onDeleteAllData
+                    onDeleteAllData = onDeleteAllData,
+                    onAllowStepCounter = onAllowStepCounter
                 )
             }
         }

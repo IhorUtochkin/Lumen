@@ -125,6 +125,31 @@ class TodayContentTest {
         composeTestRule.onNodeWithText(context.getString(R.string.today_section_habits)).assertDoesNotExist()
     }
 
+    @Test
+    fun stepsCardShowsLiveSteps() {
+        show(state.copy(steps = StepsToday(steps = 6240, target = 8000)))
+
+        val title = context.getString(R.string.steps_today)
+        val detail = context.getString(R.string.steps_of_target, "8,000")
+        composeTestRule.onNodeWithContentDescription("$title: 6,240, $detail").assertIsDisplayed()
+    }
+
+    @Test
+    fun stepsCardHiddenWithoutStepCounter() {
+        show(state)
+
+        composeTestRule.onNodeWithText(context.getString(R.string.steps_today)).assertDoesNotExist()
+    }
+
+    @Test
+    fun lowLightShowsWindDownMessage() {
+        show(state.copy(mood = MascotMood.SLEEPY, message = LumiMessage.WindDown(1), lowLight = true))
+
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.lumi_wind_down, 1, 1)
+        ).assertIsDisplayed()
+    }
+
     private fun newHabitButton() = composeTestRule.onNodeWithText(
         context.getString(R.string.action_new_habit),
         useUnmergedTree = true

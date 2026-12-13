@@ -6,6 +6,7 @@ import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.testing.FakeHabitRepository
+import com.ihor.lumen.testing.FakeSensorRepository
 import com.ihor.lumen.testing.FakeSettingsRepository
 import com.ihor.lumen.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,10 +30,11 @@ class SettingsViewModelTest {
 
     private val settingsRepository = FakeSettingsRepository()
     private val habitRepository = FakeHabitRepository()
+    private val sensorRepository = FakeSensorRepository()
 
     @Test
     fun startsInLoadingState() {
-        val viewModel = SettingsViewModel(settingsRepository, habitRepository)
+        val viewModel = SettingsViewModel(settingsRepository, habitRepository, sensorRepository)
 
         assertTrue(viewModel.uiState.value.isLoading)
     }
@@ -94,9 +96,36 @@ class SettingsViewModelTest {
         assertFalse(viewModel.uiState.value.dataDeleted)
     }
 
+    @Test
+    fun showsLiveSensorReadings() = runTest {
+        val viewModel = observedViewModel()
+
+        sensorRepository.lux.value = 12f
+        sensorRepository.stepsToday.value = 6240
+
+        val state = viewModel.uiState.value
+        assertEquals(12f, state.lux)
+        assertEquals(6240, state.stepsToday)
+        assertTrue(state.hasLightSensor)
+        assertTrue(state.stepPermissionGranted)
+    }
+
+    @Test
+    fun permissionRefreshIsShown() = runTest {
+        val viewModel = observedViewModel()
+        sensorRepository.setPermission(false)
+        assertFalse(viewModel.uiState.value.stepPermissionGranted)
+
+        sensorRepository.permissionOnRefresh = true
+        viewModel.refreshStepPermission()
+
+        assertEquals(1, sensorRepository.refreshCount)
+        assertTrue(viewModel.uiState.value.stepPermissionGranted)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun TestScope.observedViewModel(): SettingsViewModel {
-        val viewModel = SettingsViewModel(settingsRepository, habitRepository)
+        val viewModel = SettingsViewModel(settingsRepository, habitRepository, sensorRepository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
         }
