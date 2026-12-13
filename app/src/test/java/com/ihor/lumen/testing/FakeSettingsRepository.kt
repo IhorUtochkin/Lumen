@@ -1,5 +1,6 @@
 package com.ihor.lumen.testing
 
+import com.ihor.lumen.data.settings.ReminderCheckResult
 import com.ihor.lumen.data.settings.SettingsRepository
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
@@ -29,4 +30,7 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
 
     override suspend fun setLightSensorEnabled(enabled: Boolean) =
         state.update { it.copy(lightSensorEnabled = enabled) }
+
+    override suspend fun setLastReminderCheck(result: ReminderCheckResult) =
+        state.update { it.copy(lastReminderCheck = result) }
 }

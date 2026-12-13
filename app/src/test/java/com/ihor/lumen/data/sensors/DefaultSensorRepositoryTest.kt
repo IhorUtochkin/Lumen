@@ -144,7 +144,7 @@ class DefaultSensorRepositoryTest {
         suspend fun emit(counter: Long) = values.emit(counter)
     }
 
-    private class FakeStepPermission : StepPermission {
+    private class FakeStepPermission : PermissionStatus {
         override val granted = MutableStateFlow(true)
         override fun refresh() = Unit
     }

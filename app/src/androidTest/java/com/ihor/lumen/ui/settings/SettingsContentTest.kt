@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ihor.lumen.R
 import com.ihor.lumen.data.sensors.LightLevel
+import com.ihor.lumen.data.settings.ReminderCheckResult
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.ui.theme.LumenTheme
@@ -22,7 +23,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -150,6 +153,36 @@ class SettingsContentTest {
         assertTrue(asked)
     }
 
+    @Test
+    fun backgroundCheckShowsLastRunAndRunsNow() {
+        var ran = false
+        val checkedAt = LocalDate.now().atTime(20, 0).atZone(ZoneId.systemDefault()).toInstant()
+        show(
+            state.copy(settings = UserSettings(lastReminderCheck = ReminderCheckResult(checkedAt, 2))),
+            onRunReminderCheck = { ran = true }
+        )
+
+        val open = context.resources.getQuantityString(R.plurals.settings_background_open, 2, 2)
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.settings_background_last_today, time(LocalTime.of(20, 0)), open)
+        ).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_run_now)).performClick()
+
+        assertTrue(ran)
+    }
+
+    @Test
+    fun remindersAskForNotificationPermission() {
+        var asked = false
+        show(state.copy(notificationsGranted = false), onAllowNotifications = { asked = true })
+
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_reminders_needs_permission))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.action_allow)).performClick()
+
+        assertTrue(asked)
+    }
+
     private fun time(value: LocalTime): String {
         val locale = Locale.getDefault()
         val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
@@ -162,7 +195,9 @@ class SettingsContentTest {
         onRemindersChange: (Boolean) -> Unit = {},
         onReminderTimeChange: (LocalTime) -> Unit = {},
         onDeleteAllData: () -> Unit = {},
-        onAllowStepCounter: () -> Unit = {}
+        onAllowStepCounter: () -> Unit = {},
+        onAllowNotifications: () -> Unit = {},
+        onRunReminderCheck: () -> Unit = {}
     ) {
         composeTestRule.setContent {
             LumenTheme {
@@ -174,7 +209,9 @@ class SettingsContentTest {
                     onStepCounterChange = {},
                     onLightSensorChange = {},
                     onDeleteAllData = onDeleteAllData,
-                    onAllowStepCounter = onAllowStepCounter
+                    onAllowStepCounter = onAllowStepCounter,
+                    onAllowNotifications = onAllowNotifications,
+                    onRunReminderCheck = onRunReminderCheck
                 )
             }
         }

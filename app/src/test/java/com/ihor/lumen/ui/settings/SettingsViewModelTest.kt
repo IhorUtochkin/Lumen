@@ -6,6 +6,8 @@ import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.data.settings.ThemeMode
 import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.testing.FakeHabitRepository
+import com.ihor.lumen.testing.FakePermissionStatus
+import com.ihor.lumen.testing.FakeReminderScheduler
 import com.ihor.lumen.testing.FakeSensorRepository
 import com.ihor.lumen.testing.FakeSettingsRepository
 import com.ihor.lumen.testing.MainDispatcherRule
@@ -31,10 +33,18 @@ class SettingsViewModelTest {
     private val settingsRepository = FakeSettingsRepository()
     private val habitRepository = FakeHabitRepository()
     private val sensorRepository = FakeSensorRepository()
+    private val reminderScheduler = FakeReminderScheduler()
+    private val notificationPermission = FakePermissionStatus()
 
     @Test
     fun startsInLoadingState() {
-        val viewModel = SettingsViewModel(settingsRepository, habitRepository, sensorRepository)
+        val viewModel = SettingsViewModel(
+            settingsRepository,
+            habitRepository,
+            sensorRepository,
+            reminderScheduler,
+            notificationPermission
+        )
 
         assertTrue(viewModel.uiState.value.isLoading)
     }
@@ -123,9 +133,36 @@ class SettingsViewModelTest {
         assertTrue(viewModel.uiState.value.stepPermissionGranted)
     }
 
+    @Test
+    fun runNowAsksTheScheduler() = runTest {
+        val viewModel = observedViewModel()
+
+        viewModel.runReminderCheckNow()
+
+        assertEquals(1, reminderScheduler.runNowCount)
+    }
+
+    @Test
+    fun notificationPermissionIsShownAndRefreshed() = runTest {
+        notificationPermission.granted.value = false
+        val viewModel = observedViewModel()
+        assertFalse(viewModel.uiState.value.notificationsGranted)
+
+        notificationPermission.grantOnRefresh = true
+        viewModel.refreshNotificationPermission()
+
+        assertTrue(viewModel.uiState.value.notificationsGranted)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun TestScope.observedViewModel(): SettingsViewModel {
-        val viewModel = SettingsViewModel(settingsRepository, habitRepository, sensorRepository)
+        val viewModel = SettingsViewModel(
+            settingsRepository,
+            habitRepository,
+            sensorRepository,
+            reminderScheduler,
+            notificationPermission
+        )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
         }
