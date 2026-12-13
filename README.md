@@ -85,7 +85,7 @@ Kotlin 2.2, Jetpack Compose (BOM 2026.02.01) and Material 3, Navigation Compose 
 - Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans), SIL Open Font License 1.1.
 - Icons: [Material Symbols Rounded](https://fonts.google.com/icons), Apache License 2.0.
 - Colour scheme generated with Material Theme Builder.
-- Lumi the firefly is an original character designed for this project.
+- Lumi the firefly is an original character designed for this project. The launcher icon artwork was generated with OpenAI's image model from the Lumi design.
 
 ## Author
 
