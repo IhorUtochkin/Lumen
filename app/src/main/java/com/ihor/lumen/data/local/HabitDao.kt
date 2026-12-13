@@ -34,6 +34,9 @@ interface HabitDao {
     @Query("SELECT * FROM habits ORDER BY id")
     fun observeAll(): Flow<List<Habit>>
 
+    @Query("SELECT * FROM habits WHERE tracking = 'STEP_COUNTER'")
+    suspend fun stepHabits(): List<Habit>
+
     @Query("SELECT * FROM habits WHERE id = :id")
     fun observe(id: Long): Flow<Habit?>
 

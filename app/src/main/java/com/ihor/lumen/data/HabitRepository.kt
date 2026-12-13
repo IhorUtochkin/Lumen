@@ -6,6 +6,7 @@ import com.ihor.lumen.data.model.HabitDetail
 import com.ihor.lumen.data.model.HabitHistory
 import com.ihor.lumen.data.model.HabitWithStats
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalDate
 
 interface HabitRepository {
@@ -33,6 +34,8 @@ interface HabitRepository {
     suspend fun deleteCheckIn(checkIn: CheckIn)
 
     suspend fun clearCheckIns(habitId: Long, date: LocalDate)
+
+    suspend fun syncSteps(date: LocalDate, steps: Int, loggedAt: Instant)
 
     suspend fun deleteAllData()
 }

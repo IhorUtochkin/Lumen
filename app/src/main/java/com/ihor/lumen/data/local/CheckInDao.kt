@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.DailyTotal
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,12 @@ interface CheckInDao {
 
     @Delete
     suspend fun delete(checkIn: CheckIn)
+
+    @Update
+    suspend fun update(checkIn: CheckIn)
+
+    @Query("SELECT * FROM check_ins WHERE habit_id = :habitId AND date = :date AND from_sensor = 1 LIMIT 1")
+    suspend fun sensorCheckIn(habitId: Long, date: LocalDate): CheckIn?
 
     @Query("DELETE FROM check_ins WHERE habit_id = :habitId AND date = :date")
     suspend fun deleteForDate(habitId: Long, date: LocalDate)

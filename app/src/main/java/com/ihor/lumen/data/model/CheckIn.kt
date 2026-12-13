@@ -34,5 +34,7 @@ data class CheckIn(
     val mood: Mood? = null,
     val note: String? = null,
     @ColumnInfo(name = "photo_path")
-    val photoPath: String? = null
+    val photoPath: String? = null,
+    @ColumnInfo(name = "from_sensor", defaultValue = "0")
+    val fromSensor: Boolean = false
 )

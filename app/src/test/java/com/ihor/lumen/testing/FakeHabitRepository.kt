@@ -6,12 +6,14 @@ import com.ihor.lumen.data.model.CheckIn
 import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitDetail
 import com.ihor.lumen.data.model.HabitHistory
+import com.ihor.lumen.data.model.HabitTracking
 import com.ihor.lumen.data.model.HabitWithStats
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import java.time.Instant
 import java.time.LocalDate
 
 class FakeHabitRepository : HabitRepository {
@@ -92,6 +94,20 @@ class FakeHabitRepository : HabitRepository {
 
     override suspend fun clearCheckIns(habitId: Long, date: LocalDate) {
         checkInsFlow.update { checkIns -> checkIns.filterNot { it.habitId == habitId && it.date == date } }
+    }
+
+    override suspend fun syncSteps(date: LocalDate, steps: Int, loggedAt: Instant) {
+        habits.filter { it.tracking == HabitTracking.STEP_COUNTER }.forEach { habit ->
+            val existing = checkInsFlow.value.firstOrNull { it.habitId == habit.id && it.date == date && it.fromSensor }
+            when {
+                existing == null && steps > 0 -> addCheckIn(
+                    CheckIn(habitId = habit.id, date = date, loggedAt = loggedAt, amount = steps, fromSensor = true)
+                )
+                existing != null -> checkInsFlow.update { checkIns ->
+                    checkIns.map { if (it.id == existing.id) it.copy(amount = steps, loggedAt = loggedAt) else it }
+                }
+            }
+        }
     }
 
     override suspend fun deleteAllData() {

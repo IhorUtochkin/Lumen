@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 
 class OfflineHabitRepository(
@@ -89,6 +90,19 @@ class OfflineHabitRepository(
         val photos = checkInDao.photoPathsOn(habitId, date)
         checkInDao.deleteForDate(habitId, date)
         deletePhotos(photos)
+    }
+
+    override suspend fun syncSteps(date: LocalDate, steps: Int, loggedAt: Instant) {
+        habitDao.stepHabits().forEach { habit ->
+            val existing = checkInDao.sensorCheckIn(habit.id, date)
+            when {
+                existing == null && steps > 0 -> checkInDao.insert(
+                    CheckIn(habitId = habit.id, date = date, loggedAt = loggedAt, amount = steps, fromSensor = true)
+                )
+                existing != null && existing.amount != steps ->
+                    checkInDao.update(existing.copy(amount = steps, loggedAt = loggedAt))
+            }
+        }
     }
 
     override suspend fun deleteAllData() {
