@@ -58,21 +58,27 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.ihor.lumen.R
 import com.ihor.lumen.data.sensors.LightLevel
+import com.ihor.lumen.data.sensors.postNotificationsPermission
+import com.ihor.lumen.data.settings.ReminderCheckResult
 import com.ihor.lumen.data.settings.ThemeMode
-import com.ihor.lumen.data.settings.UserSettings
 import com.ihor.lumen.ui.AppViewModelProvider
 import com.ihor.lumen.ui.components.CheckSwitch
 import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.formatNumber
 import com.ihor.lumen.ui.components.formatTime
+import com.ihor.lumen.ui.components.rememberPatternFormatter
+import com.ihor.lumen.ui.components.rememberPermissionRequest
 import com.ihor.lumen.ui.components.rememberStepPermissionRequest
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import kotlin.math.roundToInt
 
 @Composable
@@ -84,6 +90,14 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(R.string.settings_data_deleted)
     val requestStepPermission = rememberStepPermissionRequest(onResult = viewModel::refreshStepPermission)
+    val requestNotifications = rememberPermissionRequest(
+        permission = postNotificationsPermission(),
+        onResult = viewModel::refreshNotificationPermission
+    )
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshNotificationPermission()
+        onPauseOrDispose {}
+    }
     LaunchedEffect(state.dataDeleted) {
         if (state.dataDeleted) {
             snackbarHostState.showSnackbar(deletedMessage)
@@ -93,13 +107,18 @@ fun SettingsScreen(
     SettingsContent(
         state = state,
         onThemeModeChange = viewModel::setThemeMode,
-        onRemindersChange = viewModel::setRemindersEnabled,
+        onRemindersChange = { enabled ->
+            viewModel.setRemindersEnabled(enabled)
+            if (enabled && !state.notificationsGranted) requestNotifications()
+        },
         onReminderTimeChange = viewModel::setReminderTime,
         onStepCounterChange = viewModel::setStepCounterEnabled,
         onLightSensorChange = viewModel::setLightSensorEnabled,
         onDeleteAllData = viewModel::deleteAllData,
         modifier = modifier,
         onAllowStepCounter = requestStepPermission,
+        onAllowNotifications = requestNotifications,
+        onRunReminderCheck = viewModel::runReminderCheckNow,
         snackbarHostState = snackbarHostState
     )
 }
@@ -115,6 +134,8 @@ fun SettingsContent(
     onDeleteAllData: () -> Unit,
     modifier: Modifier = Modifier,
     onAllowStepCounter: () -> Unit = {},
+    onAllowNotifications: () -> Unit = {},
+    onRunReminderCheck: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val wide = currentWindowAdaptiveInfo().windowSizeClass
@@ -134,9 +155,11 @@ fun SettingsContent(
         }
         val reminders: @Composable ColumnScope.() -> Unit = {
             RemindersSection(
-                settings = settings,
+                state = state,
                 onRemindersChange = onRemindersChange,
-                onEditTime = { showTimePicker = true }
+                onEditTime = { showTimePicker = true },
+                onAllowNotifications = onAllowNotifications,
+                onRunReminderCheck = onRunReminderCheck
             )
         }
         val sensors: @Composable ColumnScope.() -> Unit = {
@@ -275,19 +298,36 @@ private fun AppearanceSection(state: SettingsUiState, onThemeModeChange: (ThemeM
 
 @Composable
 private fun RemindersSection(
-    settings: UserSettings,
+    state: SettingsUiState,
     onRemindersChange: (Boolean) -> Unit,
-    onEditTime: () -> Unit
+    onEditTime: () -> Unit,
+    onAllowNotifications: () -> Unit,
+    onRunReminderCheck: () -> Unit
 ) {
+    val settings = state.settings
+    val needsPermission = settings.remindersEnabled && !state.notificationsGranted
     SectionHeader(R.string.settings_reminders)
     SwitchItem(
         icon = R.drawable.ic_notifications,
         title = stringResource(R.string.settings_daily_reminder),
         supporting = stringResource(
-            if (settings.remindersEnabled) R.string.settings_daily_reminder_on else R.string.settings_off
+            when {
+                !settings.remindersEnabled -> R.string.settings_off
+                needsPermission -> R.string.settings_reminders_needs_permission
+                else -> R.string.settings_daily_reminder_on
+            }
         ),
         checked = settings.remindersEnabled,
-        onCheckedChange = onRemindersChange
+        onCheckedChange = onRemindersChange,
+        trailing = if (needsPermission) {
+            {
+                TextButton(onClick = onAllowNotifications) {
+                    Text(stringResource(R.string.action_allow))
+                }
+            }
+        } else {
+            null
+        }
     )
     SettingsItem(
         icon = R.drawable.ic_schedule,
@@ -304,6 +344,16 @@ private fun RemindersSection(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
+        }
+    )
+    SettingsItem(
+        icon = R.drawable.ic_sync,
+        title = stringResource(R.string.settings_background_check),
+        supporting = backgroundCheckText(settings.lastReminderCheck),
+        trailing = {
+            TextButton(onClick = onRunReminderCheck, enabled = settings.remindersEnabled) {
+                Text(stringResource(R.string.settings_run_now))
+            }
         }
     )
 }
@@ -380,6 +430,25 @@ private fun themeCaption(state: SettingsUiState): String {
 
 @Composable
 private fun formatLux(lux: Float): String = formatNumber(lux.roundToInt())
+
+@Composable
+private fun backgroundCheckText(result: ReminderCheckResult?): String {
+    if (result == null) return stringResource(R.string.settings_background_never)
+    val zone = ZoneId.systemDefault()
+    val checkedAt = result.checkedAt.atZone(zone)
+    val open = if (result.openHabits == 0) {
+        stringResource(R.string.settings_background_all_done)
+    } else {
+        pluralStringResource(R.plurals.settings_background_open, result.openHabits, result.openHabits)
+    }
+    val time = formatTime(checkedAt.toLocalTime())
+    return if (checkedAt.toLocalDate() == LocalDate.now(zone)) {
+        stringResource(R.string.settings_background_last_today, time, open)
+    } else {
+        val date = checkedAt.toLocalDate().format(rememberPatternFormatter("MMMd"))
+        stringResource(R.string.settings_background_last_day, date, time, open)
+    }
+}
 
 @Composable
 private fun DataSection(onDelete: () -> Unit) {

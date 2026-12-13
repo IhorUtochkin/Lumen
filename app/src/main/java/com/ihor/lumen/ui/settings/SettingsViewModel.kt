@@ -3,6 +3,8 @@ package com.ihor.lumen.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ihor.lumen.data.HabitRepository
+import com.ihor.lumen.data.reminders.ReminderScheduler
+import com.ihor.lumen.data.sensors.PermissionStatus
 import com.ihor.lumen.data.sensors.SensorRepository
 import com.ihor.lumen.data.settings.SettingsRepository
 import com.ihor.lumen.data.settings.ThemeMode
@@ -23,24 +25,32 @@ data class SettingsUiState(
     val hasStepCounter: Boolean = true,
     val stepPermissionGranted: Boolean = true,
     val lux: Float? = null,
-    val stepsToday: Int? = null
+    val stepsToday: Int? = null,
+    val notificationsGranted: Boolean = true
 )
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val habitRepository: HabitRepository,
-    private val sensorRepository: SensorRepository
+    private val sensorRepository: SensorRepository,
+    private val reminderScheduler: ReminderScheduler,
+    private val notificationPermission: PermissionStatus
 ) : ViewModel() {
 
     private val dataDeleted = MutableStateFlow(false)
+
+    private val permissions = combine(
+        sensorRepository.stepPermissionGranted,
+        notificationPermission.granted
+    ) { steps, notifications -> steps to notifications }
 
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settings,
         dataDeleted,
         sensorRepository.lux,
         sensorRepository.stepsToday,
-        sensorRepository.stepPermissionGranted
-    ) { settings, deleted, lux, steps, stepPermission ->
+        permissions
+    ) { settings, deleted, lux, steps, (stepPermission, notifications) ->
         SettingsUiState(
             isLoading = false,
             settings = settings,
@@ -49,7 +59,8 @@ class SettingsViewModel(
             hasStepCounter = sensorRepository.hasStepCounter,
             stepPermissionGranted = stepPermission,
             lux = lux,
-            stepsToday = steps
+            stepsToday = steps,
+            notificationsGranted = notifications
         )
     }.stateIn(
         scope = viewModelScope,
@@ -75,6 +86,10 @@ class SettingsViewModel(
     }
 
     fun refreshStepPermission() = sensorRepository.refreshStepPermission()
+
+    fun refreshNotificationPermission() = notificationPermission.refresh()
+
+    fun runReminderCheckNow() = reminderScheduler.runNow()
 
     fun dataDeletedShown() {
         dataDeleted.value = false

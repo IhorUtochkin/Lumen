@@ -1,6 +1,7 @@
 package com.ihor.lumen.data.settings
 
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalTime
 
 enum class ThemeMode {
@@ -23,12 +24,15 @@ data class UserSettings(
     val remindersEnabled: Boolean = true,
     val reminderTime: LocalTime = DEFAULT_REMINDER_TIME,
     val stepCounterEnabled: Boolean = true,
-    val lightSensorEnabled: Boolean = true
+    val lightSensorEnabled: Boolean = true,
+    val lastReminderCheck: ReminderCheckResult? = null
 ) {
     companion object {
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(20, 0)
     }
 }
+
+data class ReminderCheckResult(val checkedAt: Instant, val openHabits: Int)
 
 interface SettingsRepository {
     val settings: Flow<UserSettings>
@@ -44,4 +48,6 @@ interface SettingsRepository {
     suspend fun setStepCounterEnabled(enabled: Boolean)
 
     suspend fun setLightSensorEnabled(enabled: Boolean)
+
+    suspend fun setLastReminderCheck(result: ReminderCheckResult)
 }

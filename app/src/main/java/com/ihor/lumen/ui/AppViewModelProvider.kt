@@ -59,7 +59,9 @@ object AppViewModelProvider {
             SettingsViewModel(
                 settingsRepository = lumenApplication().container.settingsRepository,
                 habitRepository = lumenApplication().container.habitRepository,
-                sensorRepository = lumenApplication().container.sensorRepository
+                sensorRepository = lumenApplication().container.sensorRepository,
+                reminderScheduler = lumenApplication().container.reminderScheduler,
+                notificationPermission = lumenApplication().container.notificationPermission
             )
         }
         initializer {

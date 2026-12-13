@@ -9,15 +9,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-interface StepPermission {
+interface PermissionStatus {
     val granted: StateFlow<Boolean>
 
     fun refresh()
 }
 
-class ActivityPermission(private val context: Context) : StepPermission {
-
-    private val permission: String? = activityRecognitionPermission()
+class AppPermission(
+    private val context: Context,
+    private val permission: String?
+) : PermissionStatus {
 
     private val _granted = MutableStateFlow(isGranted())
     override val granted: StateFlow<Boolean> = _granted.asStateFlow()
@@ -33,3 +34,6 @@ class ActivityPermission(private val context: Context) : StepPermission {
 
 fun activityRecognitionPermission(): String? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Manifest.permission.ACTIVITY_RECOGNITION else null
+
+fun postNotificationsPermission(): String? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.POST_NOTIFICATIONS else null

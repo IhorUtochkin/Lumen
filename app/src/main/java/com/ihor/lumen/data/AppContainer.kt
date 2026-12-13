@@ -4,13 +4,21 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.work.WorkManager
 import com.ihor.lumen.data.local.LumenDatabase
-import com.ihor.lumen.data.sensors.ActivityPermission
+import com.ihor.lumen.data.reminders.AndroidReminderNotifier
+import com.ihor.lumen.data.reminders.ReminderCheck
+import com.ihor.lumen.data.reminders.ReminderScheduler
+import com.ihor.lumen.data.reminders.WorkManagerReminderScheduler
 import com.ihor.lumen.data.sensors.AndroidLightSensor
 import com.ihor.lumen.data.sensors.AndroidStepCounter
+import com.ihor.lumen.data.sensors.AppPermission
 import com.ihor.lumen.data.sensors.DataStoreStepStore
 import com.ihor.lumen.data.sensors.DefaultSensorRepository
+import com.ihor.lumen.data.sensors.PermissionStatus
 import com.ihor.lumen.data.sensors.SensorRepository
+import com.ihor.lumen.data.sensors.activityRecognitionPermission
+import com.ihor.lumen.data.sensors.postNotificationsPermission
 import com.ihor.lumen.data.settings.DataStoreSettingsRepository
 import com.ihor.lumen.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +30,9 @@ interface AppContainer {
     val photoStore: PhotoStore
     val settingsRepository: SettingsRepository
     val sensorRepository: SensorRepository
+    val notificationPermission: PermissionStatus
+    val reminderScheduler: ReminderScheduler
+    val reminderCheck: ReminderCheck
 }
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -46,12 +57,26 @@ class DefaultAppContainer(context: Context) : AppContainer {
         DataStoreSettingsRepository(appContext.settingsDataStore)
     }
 
+    override val notificationPermission: PermissionStatus by lazy {
+        AppPermission(appContext, postNotificationsPermission())
+    }
+
+    val reminderNotifier: AndroidReminderNotifier by lazy { AndroidReminderNotifier(appContext) }
+
+    override val reminderScheduler: ReminderScheduler by lazy {
+        WorkManagerReminderScheduler(WorkManager.getInstance(appContext))
+    }
+
+    override val reminderCheck: ReminderCheck by lazy {
+        ReminderCheck(habitRepository, settingsRepository, reminderNotifier)
+    }
+
     override val sensorRepository: SensorRepository by lazy {
         DefaultSensorRepository(
             lightSensor = AndroidLightSensor(appContext),
             stepCounter = AndroidStepCounter(appContext),
             stepStore = DataStoreStepStore(appContext.stepsDataStore),
-            stepPermission = ActivityPermission(appContext),
+            stepPermission = AppPermission(appContext, activityRecognitionPermission()),
             settingsRepository = settingsRepository,
             habitRepository = habitRepository,
             scope = applicationScope

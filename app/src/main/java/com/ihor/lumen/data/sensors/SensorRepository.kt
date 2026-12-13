@@ -38,7 +38,7 @@ class DefaultSensorRepository(
     private val lightSensor: LightSensor,
     private val stepCounter: StepCounter,
     private val stepStore: StepStore,
-    private val stepPermission: StepPermission,
+    private val stepPermission: PermissionStatus,
     settingsRepository: SettingsRepository,
     private val habitRepository: HabitRepository,
     scope: CoroutineScope,

@@ -222,6 +222,24 @@
     <string name="settings_off">Off</string>
     <string name="settings_reminder_time">Reminder time</string>
     <string name="settings_every_day">Every day</string>
+    <string name="settings_reminders_needs_permission">Allow notifications to get reminders</string>
+    <string name="settings_background_check">Background check</string>
+    <string name="settings_background_never">Runs daily at your reminder time</string>
+    <string name="settings_background_last_today">Last ran today at %1$s · %2$s</string>
+    <string name="settings_background_last_day">Last ran %1$s at %2$s · %3$s</string>
+    <string name="settings_background_all_done">all done</string>
+    <plurals name="settings_background_open">
+        <item quantity="one">%d habit open</item>
+        <item quantity="other">%d habits open</item>
+    </plurals>
+    <string name="settings_run_now">Run now</string>
+    <string name="reminder_channel_name">Habit reminders</string>
+    <string name="reminder_channel_description">Lumi\'s daily nudge about habits still open</string>
+    <plurals name="reminder_title">
+        <item quantity="one">Lumi is waiting on one habit</item>
+        <item quantity="other">Lumi is waiting on %d habits</item>
+    </plurals>
+    <string name="reminder_text">%1$s. A quick check-in keeps me glowing.</string>
     <string name="settings_change_reminder_time">Change reminder time</string>
     <string name="settings_sensors">Sensors</string>
     <string name="settings_step_counter">Step counter</string>

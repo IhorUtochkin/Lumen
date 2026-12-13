@@ -16,8 +16,11 @@ import androidx.core.app.ActivityCompat
 import com.ihor.lumen.data.sensors.activityRecognitionPermission
 
 @Composable
-fun rememberStepPermissionRequest(onResult: () -> Unit): () -> Unit {
-    val permission = remember { activityRecognitionPermission() }
+fun rememberStepPermissionRequest(onResult: () -> Unit): () -> Unit =
+    rememberPermissionRequest(permission = activityRecognitionPermission(), onResult = onResult)
+
+@Composable
+fun rememberPermissionRequest(permission: String?, onResult: () -> Unit): () -> Unit {
     val activity = LocalActivity.current
     var asked by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
