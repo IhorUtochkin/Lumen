@@ -25,6 +25,7 @@ interface HabitDao {
     @Delete
     suspend fun delete(habit: Habit)
 
+    // "Delete all data" in Settings. The check-ins go with it because of CASCADE
     @Query("DELETE FROM habits")
     suspend fun deleteAll()
 
@@ -34,12 +35,14 @@ interface HabitDao {
     @Query("SELECT * FROM habits ORDER BY id")
     fun observeAll(): Flow<List<Habit>>
 
+    // Habits that fill themselves in from the step counter
     @Query("SELECT * FROM habits WHERE tracking = 'STEP_COUNTER'")
     suspend fun stepHabits(): List<Habit>
 
     @Query("SELECT * FROM habits WHERE id = :id")
     fun observe(id: Long): Flow<Habit?>
 
+    // A habit plus all of its check-ins (see HabitWithCheckIns). @Transaction because Room runs two queries for this
     @Transaction
     @Query("SELECT * FROM habits WHERE id = :id")
     fun observeWithCheckIns(id: Long): Flow<HabitWithCheckIns?>

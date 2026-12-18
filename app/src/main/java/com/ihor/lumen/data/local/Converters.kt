@@ -5,8 +5,10 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 
+// Room can only save simple types (numbers, text), so these turn our types into something it can store and back again
 class Converters {
 
+    // Dates are saved as "days since 1 Jan 1970", which also sorts correctly in SQL
     @TypeConverter
     fun localDateToEpochDay(date: LocalDate): Long = date.toEpochDay()
 
@@ -19,6 +21,8 @@ class Converters {
     @TypeConverter
     fun epochMilliToInstant(epochMilli: Long): Instant = Instant.ofEpochMilli(epochMilli)
 
+    // Repeat days stored as one number, one bit per day (Mon = 1, Tue = 2, Wed = 4 ...).
+    // So every day = 127 and Mon-Fri = 31.
     @TypeConverter
     fun daysToBits(days: Set<DayOfWeek>): Int =
         days.fold(0) { bits, day -> bits or (1 shl (day.value - 1)) }

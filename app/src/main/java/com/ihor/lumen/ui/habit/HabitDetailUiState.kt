@@ -24,6 +24,7 @@ data class HabitDetailUiState(
     val reminderTime: LocalTime = LocalTime.of(20, 0)
 )
 
+// How each calendar day is coloured. OFF = not scheduled that day, or before the habit existed
 enum class DayStatus { DONE, TODAY, MISSED, UPCOMING, OFF }
 
 data class CalendarMonth(
@@ -54,6 +55,8 @@ object HabitCalendar {
         else -> DayStatus.MISSED
     }
 
+    // Keeps the month between the habit's first month and this month, so you can't scroll back before
+    // the habit existed or into the future
     fun month(
         requested: YearMonth,
         today: LocalDate,

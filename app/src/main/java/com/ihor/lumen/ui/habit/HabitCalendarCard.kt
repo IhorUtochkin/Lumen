@@ -42,6 +42,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
+// Month calendar on the habit detail screen. Each day is coloured by its DayStatus (done, missed, today ...)
 @Composable
 fun HabitCalendarCard(
     calendar: CalendarMonth,
@@ -54,6 +55,7 @@ fun HabitCalendarCard(
     val week = remember(locale) { weekStartingOn(locale) }
     val monthTitle = calendar.month.format(rememberPatternFormatter("MMMMyyyy"))
     val cellSize = if (compact) 32.dp else 40.dp
+    // Build the grid: empty cells before the 1st so it lines up under the right weekday, then pad the end to full weeks
     val weeks = remember(calendar.month, week) {
         val leading = week.indexOf(calendar.month.atDay(1).dayOfWeek)
         val dates = List<LocalDate?>(leading) { null } +
@@ -79,6 +81,7 @@ fun HabitCalendarCard(
                         .weight(1f)
                         .semantics {
                             heading()
+                            // TalkBack announces the new month when you press the arrows
                             liveRegion = LiveRegionMode.Polite
                         }
                 )

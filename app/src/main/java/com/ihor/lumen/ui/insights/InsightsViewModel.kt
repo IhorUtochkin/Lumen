@@ -26,9 +26,11 @@ class InsightsViewModel(
     private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
 ) : ViewModel() {
 
+    // The selected tab (Week / Month / All time) is kept in SavedStateHandle so it survives rotation
     private val period = savedStateHandle.getStateFlow(PERIOD_KEY, InsightsPeriod.WEEK.name)
         .map { name -> InsightsPeriod.entries.firstOrNull { it.name == name } ?: InsightsPeriod.WEEK }
 
+    // Recalculated when the date changes, when another tab is picked, or when any habit/check-in changes
     val uiState: StateFlow<InsightsUiState> = combine(
         dates.distinctUntilChanged(),
         period,

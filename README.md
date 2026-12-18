@@ -4,7 +4,7 @@ Lumen is an Android habit and wellness tracker with a small firefly called Lumi.
 
 Built with Kotlin and Jetpack Compose for the Year 3 Mobile Application Development module.
 
-- Clickable prototype (Figma): [open the prototype](ADD-PROTOTYPE-LINK)
+- Clickable prototype (Figma): [open the prototype](https://www.figma.com/proto/wSDKIlf3QrvCl4Al4n3Via/Lumen-%E2%80%93-Design?node-id=25-156&page-id=2%3A6&starting-point-node-id=25%3A156&scaling=scale-down)
 - Minimum Android version: 8.0 (API 26), target API 37
 
 ## Features

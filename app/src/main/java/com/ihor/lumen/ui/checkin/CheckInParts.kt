@@ -56,6 +56,7 @@ import com.ihor.lumen.ui.components.drawableRes
 import com.ihor.lumen.ui.components.labelRes
 import java.io.File
 
+// The big box at the top: the photo you took, the live preview, or a message about camera permission
 @Composable
 fun PhotoBox(
     state: CheckInUiState,
@@ -138,6 +139,7 @@ fun PhotoBox(
     }
 }
 
+// Dashed square over the preview, just a hint for where to put the glass / book / whatever. Drawn on a Canvas
 @Composable
 private fun FramingGuide(modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.primaryFixed
@@ -286,6 +288,7 @@ private fun RoundAction(
     }
 }
 
+// Same button is the shutter before a photo and "retake" after one
 @Composable
 private fun Shutter(retake: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val description = stringResource(if (retake) R.string.cd_retake_photo else R.string.cd_take_photo)
@@ -317,6 +320,7 @@ private fun Shutter(retake: Boolean, enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
+// The 5 mood faces. Picking a mood is optional
 @Composable
 fun MoodPicker(
     selected: Mood?,

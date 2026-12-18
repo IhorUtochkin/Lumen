@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import com.ihor.lumen.R
 import kotlinx.serialization.Serializable
 
+// Type-safe routes (Navigation 2.8+): each screen is a class instead of a string like "detail/{id}",
+// so the compiler checks the arguments for us.
 @Serializable
 data object TodayRoute
 
@@ -20,12 +22,14 @@ data object AddHabitRoute
 @Serializable
 data class EditHabitRoute(val habitId: Long)
 
+// habitId ends up in the ViewModel's SavedStateHandle automatically
 @Serializable
 data class HabitDetailRoute(val habitId: Long)
 
 @Serializable
 data class CheckInRoute(val habitId: Long)
 
+// The three tabs in the bottom bar / side rail
 enum class TopLevelDestination(
     val route: Any,
     @param:StringRes val label: Int,

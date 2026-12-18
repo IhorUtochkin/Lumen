@@ -2,6 +2,7 @@ package com.ihor.lumen.data.model
 
 import java.time.LocalDate
 
+// Not saved anywhere, HabitStatsCalculator works these out every time the data changes
 data class HabitStats(
     val todayAmount: Int,
     val doneToday: Boolean,
@@ -15,6 +16,7 @@ data class HabitWithStats(
     val stats: HabitStats
 )
 
+// Everything Insights needs for one habit: the amount and the number of check-ins for each day
 data class HabitHistory(
     val habit: Habit,
     val amountsByDate: Map<LocalDate, Int>,

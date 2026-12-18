@@ -5,6 +5,7 @@ import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitCategory
 import com.ihor.lumen.data.model.HabitIcon
 
+// Text labels for the icons and categories, used in the form and for TalkBack
 @get:StringRes
 val HabitIcon.labelRes: Int
     get() = when (this) {

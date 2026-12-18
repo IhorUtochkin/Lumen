@@ -15,10 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import com.ihor.lumen.data.sensors.activityRecognitionPermission
 
+// permission is null on Android 9 and older, where counting steps doesn't need a permission
 @Composable
 fun rememberStepPermissionRequest(onResult: () -> Unit): () -> Unit =
     rememberPermissionRequest(permission = activityRecognitionPermission(), onResult = onResult)
 
+// Reusable permission request (steps and notifications). If Android won't show the popup any more
+// because the user already denied it, it opens the app's settings page instead.
 @Composable
 fun rememberPermissionRequest(permission: String?, onResult: () -> Unit): () -> Unit {
     val activity = LocalActivity.current

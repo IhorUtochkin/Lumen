@@ -13,6 +13,10 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 import java.time.LocalDate
 
+// The step sensor only gives "steps since reboot", so we save the last raw value and add the difference each time:
+// - very first reading: just remember it, 0 steps so far
+// - counter smaller than last time: the phone was rebooted and the counter started again from 0
+// - new day: today starts with only the steps since the last reading (0 if that was days ago)
 data class StepTally(val day: LocalDate, val steps: Int, val lastCounter: Long) {
 
     companion object {
@@ -35,6 +39,7 @@ interface StepStore {
     suspend fun record(counter: Long, today: LocalDate): StepTally
 }
 
+// Saved in DataStore so the count survives the app being closed
 class DataStoreStepStore(private val dataStore: DataStore<Preferences>) : StepStore {
 
     override val tally: Flow<StepTally?> = dataStore.data

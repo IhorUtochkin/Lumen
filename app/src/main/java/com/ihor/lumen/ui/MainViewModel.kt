@@ -22,17 +22,21 @@ data class MainUiState(
     val lowLight: Boolean? = null
 )
 
+// Activity-level state: theme, whether onboarding is done, and the light sensor for Adaptive mode
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(
     settingsRepository: SettingsRepository,
     private val sensorRepository: SensorRepository
 ) : ViewModel() {
 
+    // Only listen to the light sensor when the theme is Adaptive, no point otherwise
     private val lowLight = settingsRepository.settings
         .map { it.themeMode == ThemeMode.ADAPTIVE }
         .distinctUntilChanged()
         .flatMapLatest { adaptive -> if (adaptive) sensorRepository.lowLight else flowOf(null) }
 
+    // stateIn turns the Flow into a StateFlow for Compose. WhileSubscribed(5s) keeps it alive through a rotation
+    // (the UI disappears for a moment) but stops it if the app stays in the background.
     val uiState: StateFlow<MainUiState> = combine(settingsRepository.settings, lowLight) { settings, low ->
         MainUiState(
             isLoading = false,

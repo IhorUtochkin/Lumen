@@ -25,6 +25,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
+// Manual dependency injection (same idea as in the Android codelabs).
+// Everything is created here once and the ViewModels get it through AppViewModelProvider.
+// ViewModels only see the interfaces, so the tests can swap in fakes.
 interface AppContainer {
     val habitRepository: HabitRepository
     val photoStore: PhotoStore
@@ -35,6 +38,7 @@ interface AppContainer {
     val reminderCheck: ReminderCheck
 }
 
+// Two separate DataStore files: one for user settings, one for the step counter's daily tally
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 private val Context.stepsDataStore: DataStore<Preferences> by preferencesDataStore(name = "steps")
@@ -45,6 +49,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    // `by lazy` = nothing gets created until something actually asks for it
     private val database: LumenDatabase by lazy { LumenDatabase.getDatabase(appContext) }
 
     override val photoStore: PhotoStore by lazy { LocalPhotoStore(appContext) }

@@ -92,6 +92,7 @@ fun HabitFormScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Saved -> close the form
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) onClose()
     }
@@ -134,6 +135,7 @@ fun HabitFormContent(
     val haptics = LocalHapticFeedback.current
     var focusedOnce by rememberSaveable { mutableStateOf(false) }
 
+    // New habit: put the cursor in the name field straight away. Only once, so rotating doesn't pop the keyboard up again
     LaunchedEffect(state.isLoading) {
         if (!state.isLoading && !state.isEditing && !focusedOnce) {
             focusedOnce = true
@@ -160,6 +162,7 @@ fun HabitFormContent(
                 actions = {
                     TextButton(
                         onClick = {
+                            // Invalid form: the fields with errors shake and the phone gives a short "reject" buzz
                             if (state.form.validate().isNotEmpty()) {
                                 haptics.performHapticFeedback(HapticFeedbackType.Reject)
                                 scope.launch { shake.shake() }
@@ -241,6 +244,7 @@ fun HabitFormContent(
             }
         }
 
+        // Landscape: two columns (name, target, reminder | icon, category, days). Portrait: one long column
         if (wide) {
             Row(
                 modifier = scrolling.padding(PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 8.dp)),
@@ -403,6 +407,7 @@ private fun CategoryPicker(selected: HabitCategory, onSelect: (HabitCategory) ->
     }
 }
 
+// Day toggles start on the region's first day of the week (Sunday on the US emulator, Monday in Ireland)
 @Composable
 private fun DayPicker(selected: Set<DayOfWeek>, showError: Boolean, onToggle: (DayOfWeek) -> Unit) {
     val locale = currentLocale()

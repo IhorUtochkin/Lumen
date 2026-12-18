@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
+// Thin progress bar under each habit. coerceIn so going over the target (10 of 8 glasses) doesn't overflow the bar
 @Composable
 fun HabitProgressBar(
     progress: Float,

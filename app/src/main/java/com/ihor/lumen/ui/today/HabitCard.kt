@@ -65,6 +65,7 @@ import com.ihor.lumen.ui.components.sparkPoint
 import java.text.NumberFormat
 import kotlinx.coroutines.launch
 
+// One habit on the Today list. Tap the card to open it, the camera icon for a photo check-in, the circle to tick it off
 @Composable
 fun HabitCard(
     item: HabitWithStats,
@@ -110,6 +111,7 @@ fun HabitCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                // When the text changes ("3 of 8" -> "Done") the new text slides in instead of just jumping
                 AnimatedContent(
                     targetState = progressText(item),
                     transitionSpec = {
@@ -177,6 +179,8 @@ private fun StreakLabel(days: Int) {
     }
 }
 
+// The tick button. Most of this is animation: the circle fills, the tick draws itself, the button bounces
+// and little sparks fly out. Plus a short vibration, so ticking a habit feels satisfying.
 @Composable
 private fun CheckButton(done: Boolean, habitName: String, onToggle: () -> Unit) {
     val haptics = LocalHapticFeedback.current
@@ -199,6 +203,7 @@ private fun CheckButton(done: Boolean, habitName: String, onToggle: () -> Unit) 
     val sparkColors = listOf(colors.primary, colors.tertiary)
     Box(
         modifier = Modifier
+            // Keeps the touch area at least 48dp even though the circle itself is 40dp
             .minimumInteractiveComponentSize()
             .size(40.dp)
             .graphicsLayer {
@@ -225,6 +230,7 @@ private fun CheckButton(done: Boolean, habitName: String, onToggle: () -> Unit) 
             .clip(CircleShape)
             .background(fill)
             .border(2.dp, ring, CircleShape)
+            // toggleable + Role.Checkbox so TalkBack reads it as a checkbox (ticked / not ticked)
             .toggleable(value = done, role = Role.Checkbox) { checked ->
                 haptics.performHapticFeedback(
                     if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff
@@ -252,6 +258,7 @@ private fun CheckButton(done: Boolean, habitName: String, onToggle: () -> Unit) 
                     }
                     val measure = PathMeasure().apply { setPath(path, false) }
                     val drawn = Path()
+                    // Only draw part of the tick, so it looks hand-drawn as `tick` animates from 0 to 1
                     measure.getSegment(0f, measure.length * tick, drawn, true)
                     drawPath(
                         path = drawn,
@@ -265,6 +272,7 @@ private fun CheckButton(done: Boolean, habitName: String, onToggle: () -> Unit) 
 
 private const val SPARKS = 8
 
+// The line under the name: "Done / Not done yet" for simple habits, "3 of 8 glasses" for ones with a target
 @Composable
 private fun progressText(item: HabitWithStats): String {
     val habit = item.habit

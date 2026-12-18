@@ -8,9 +8,11 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 
+// All the Insights maths in one place. Plain Kotlin, so InsightsCalculatorTest runs without a device.
 object InsightsCalculator {
 
     const val MONTHS_SHOWN = 6L
+    // 80%+ gets the "great" message and a glowing Lumi, 50%+ counts as "steady"
     const val GREAT_COMPLETION = 0.8f
     const val STEADY_COMPLETION = 0.5f
 
@@ -26,6 +28,7 @@ object InsightsCalculator {
         val span = span(period, today, firstDayOfWeek, tracked.minOf { it.start })
         val habits = tracked
             .map { HabitInsight(it.history.habit, it.tally(span, today).rate) }
+            // Best habit first. Habits with no data yet go to the bottom
             .sortedWith(
                 compareByDescending<HabitInsight> { it.completion ?: -1f }
                     .thenBy { it.habit.name.lowercase() }
@@ -54,6 +57,8 @@ object InsightsCalculator {
         )
     }
 
+    // The date range for each tab. The week starts on whatever day the phone's region uses
+    // (Monday in Ireland, Sunday in the US).
     private fun span(period: InsightsPeriod, today: LocalDate, firstDayOfWeek: DayOfWeek, firstStart: LocalDate) =
         when (period) {
             InsightsPeriod.WEEK -> {
@@ -64,6 +69,7 @@ object InsightsCalculator {
             InsightsPeriod.ALL_TIME -> Span(minOf(firstStart, today), today)
         }
 
+    // Week / Month: one bar per day (how many habits were done). All time: one bar per month, last 6 months max
     private fun chart(period: InsightsPeriod, span: Span, today: LocalDate, tracked: List<Tracked>): InsightsChart =
         if (period == InsightsPeriod.ALL_TIME) {
             val current = YearMonth.from(today)
@@ -108,6 +114,8 @@ object InsightsCalculator {
         fun isDone(day: LocalDate): Boolean =
             HabitStatsCalculator.isDone(history.habit, history.amountsByDate[day] ?: 0)
 
+        // Same rule as HabitStatsCalculator: only scheduled days count, nothing before the habit started,
+        // and today only counts once it's done.
         fun tally(span: Span, today: LocalDate): Tally {
             var done = 0
             var counted = 0
@@ -130,6 +138,7 @@ object InsightsCalculator {
     }
 
     private data class Tally(val done: Int, val counted: Int) {
+        // null instead of 0% when there's nothing to count yet, so a brand new habit doesn't show 0%
         val rate: Float? get() = if (counted == 0) null else done.toFloat() / counted
 
         operator fun plus(other: Tally) = Tally(done + other.done, counted + other.counted)

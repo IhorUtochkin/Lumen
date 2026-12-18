@@ -14,6 +14,7 @@ import com.ihor.lumen.ui.insights.InsightsScreen
 import com.ihor.lumen.ui.settings.SettingsScreen
 import com.ihor.lumen.ui.today.TodayScreen
 
+// The nav graph: every screen in the app and where it can go. Today is the start destination.
 @Composable
 fun LumenNavHost(
     navController: NavHostController,
@@ -28,6 +29,7 @@ fun LumenNavHost(
         composable<TodayRoute> {
             TodayScreen(
                 showAddHabitButton = showAddHabitButton,
+                // dropUnlessResumed ignores taps while a screen change is already happening, so a double tap can't open a screen twice
                 onAddHabit = dropUnlessResumed { navController.navigate(AddHabitRoute) },
                 onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) },
                 onPhotoCheckIn = { id -> navController.navigate(CheckInRoute(id)) }
@@ -37,6 +39,7 @@ fun LumenNavHost(
             InsightsScreen(onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) })
         }
         composable<SettingsRoute> { SettingsScreen() }
+        // Add and Edit share one form screen, the ViewModel checks whether there's a habitId
         composable<AddHabitRoute> {
             HabitFormScreen(onClose = dropUnlessResumed { navController.navigateUp() })
         }

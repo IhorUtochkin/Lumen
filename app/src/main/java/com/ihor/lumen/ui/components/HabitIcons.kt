@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import com.ihor.lumen.R
 import com.ihor.lumen.data.model.HabitIcon
 
+// Which vector drawable (Material Symbols Rounded) goes with each habit icon
 @get:DrawableRes
 val HabitIcon.drawableRes: Int
     get() = when (this) {

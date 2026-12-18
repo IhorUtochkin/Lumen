@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 
+// Also from the Theme Builder export. Only lightScheme and darkScheme are used for now,
+// the medium/high contrast ones are there for an accessibility setting later.
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
     onPrimary = onPrimaryLight,
@@ -266,7 +268,7 @@ val unspecified_scheme = ColorFamily(
 @Composable
 fun LumenTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
+    // Dynamic colour (Android 12+) is turned off, otherwise the wallpaper colours would replace the Lumen palette
     dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {

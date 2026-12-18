@@ -17,11 +17,13 @@ import java.util.Locale
 @ReadOnlyComposable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
+// Weekdays in the order the phone's region uses (Monday first in Ireland, Sunday first in the US)
 fun weekStartingOn(locale: Locale): List<DayOfWeek> {
     val first = WeekFields.of(locale).firstDayOfWeek
     return List(7) { first.plus(it.toLong()) }
 }
 
+// "Skeleton" patterns let Android put day, month and year in the right order for each language
 @Composable
 fun rememberPatternFormatter(skeleton: String): DateTimeFormatter {
     val locale = currentLocale()
@@ -30,6 +32,7 @@ fun rememberPatternFormatter(skeleton: String): DateTimeFormatter {
     }
 }
 
+// 20:00 or 8:00 PM, depending on the phone's setting
 @Composable
 fun formatTime(time: LocalTime): String {
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)

@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.ihor.lumen.R
 
+// Both fonts are variable fonts (one file for all weights). Without FontVariation the weight is ignored
+// and Nunito Sans came out really thin, so each weight is set here explicitly.
 @OptIn(ExperimentalTextApi::class)
 private fun variableFont(resId: Int, weight: FontWeight) = Font(
     resId = resId,
@@ -27,6 +29,8 @@ val NunitoSans = FontFamily(
 
 private val baseline = Typography()
 
+// Same sizes as the default M3 type scale, just Fredoka for headings/titles and Nunito Sans for body text
+// and labels (matches the text styles in Figma).
 val LumenTypography = Typography(
     displayLarge = baseline.displayLarge.copy(fontFamily = Fredoka),
     displayMedium = baseline.displayMedium.copy(fontFamily = Fredoka),

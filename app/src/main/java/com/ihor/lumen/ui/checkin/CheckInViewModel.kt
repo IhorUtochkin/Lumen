@@ -25,6 +25,8 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 
+// Check-in screen (camera, mood and note). The draft (photo path, mood, note) is kept in SavedStateHandle,
+// so rotating the phone, or Android killing the app in the background, doesn't lose what you entered.
 class CheckInViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repository: HabitRepository,
@@ -40,6 +42,8 @@ class CheckInViewModel(
     private val progress = MutableStateFlow(Progress())
     private var saved = false
 
+    // The note is Compose state instead of a StateFlow: with a StateFlow the text field's cursor kept
+    // jumping to the end while typing.
     var note by mutableStateOf(savedStateHandle.get<String>(NOTE_KEY).orEmpty())
         private set
 
@@ -69,11 +73,13 @@ class CheckInViewModel(
         initialValue = CheckInUiState()
     )
 
+    // Tapping the selected mood again un-selects it
     fun selectMood(mood: Mood) {
         savedStateHandle[MOOD_KEY] = if (moodName.value == mood.name) null else mood.name
     }
 
     fun updateNote(text: String) {
+        // One line only, max 120 characters
         note = text.filterNot { it == '\n' }.take(MAX_NOTE_LENGTH)
         savedStateHandle[NOTE_KEY] = note
     }
@@ -84,11 +90,13 @@ class CheckInViewModel(
         replacePhoto(file.path)
     }
 
+    // Capture went wrong: delete the empty file and show an error message
     fun onPhotoFailed(file: File) {
         deleteLater(file.path)
         progress.update { it.copy(photoFailed = true) }
     }
 
+    // From the gallery (Photo Picker). Copying the file can be slow, so it runs on the IO dispatcher
     fun importPhoto(uri: String) {
         viewModelScope.launch {
             val path = withContext(ioDispatcher) { photoStore.importPhoto(uri) }
@@ -110,6 +118,8 @@ class CheckInViewModel(
         progress.update { it.copy(photoFailed = false) }
     }
 
+    // Logs what's left of today's target together with the photo, mood and note.
+    // 0 is allowed, that just shows up as an extra check-in.
     fun save() {
         val state = uiState.value
         val habit = state.habit ?: return
@@ -132,10 +142,12 @@ class CheckInViewModel(
         }
     }
 
+    // Screen closed without saving? Then the photo is useless, so delete it instead of leaving it in storage forever
     override fun onCleared() {
         if (!saved) photoPath.value?.let { photoStore.delete(listOf(it)) }
     }
 
+    // Retake: the old photo file gets deleted, only the newest one is kept
     private fun replacePhoto(path: String) {
         val previous = photoPath.value
         savedStateHandle[PHOTO_KEY] = path

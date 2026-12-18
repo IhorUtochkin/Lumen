@@ -49,6 +49,7 @@ import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMood
 import com.ihor.lumen.ui.components.rememberStepPermissionRequest
 
+// The first screen a new user sees: meet Lumi, pick starter habits, and optionally allow step counting
 @Composable
 fun OnboardingScreen(
     modifier: Modifier = Modifier,
@@ -61,6 +62,7 @@ fun OnboardingScreen(
         state = state,
         onTogglePick = viewModel::togglePick,
         onAllowSteps = requestStepPermission,
+        // Pass getString in, so the habit names get saved in the phone's language
         onGetStarted = { viewModel.getStarted(resources::getString) },
         onSkip = viewModel::skip,
         modifier = modifier
@@ -82,6 +84,7 @@ fun OnboardingContent(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
+        // Landscape: two columns so there's less scrolling
         if (wide) {
             Row(
                 modifier = Modifier
@@ -212,6 +215,7 @@ private fun StarterPicks(state: OnboardingUiState, onTogglePick: (StarterHabit) 
     }
 }
 
+// Asks for the activity permission here already, so the Walk habit can fill itself in from day one
 @Composable
 private fun StepsCard(state: OnboardingUiState, onAllowSteps: () -> Unit) {
     val colors = MaterialTheme.colorScheme

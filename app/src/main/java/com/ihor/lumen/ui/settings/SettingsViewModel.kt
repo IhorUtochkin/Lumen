@@ -29,6 +29,8 @@ data class SettingsUiState(
     val notificationsGranted: Boolean = true
 )
 
+// Every switch writes straight to DataStore, and the screen updates from the settings Flow,
+// so DataStore is the one source of truth.
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val habitRepository: HabitRepository,
@@ -39,6 +41,7 @@ class SettingsViewModel(
 
     private val dataDeleted = MutableStateFlow(false)
 
+    // combine() only takes up to 5 flows (with types), so the two permissions are joined into a pair first
     private val permissions = combine(
         sensorRepository.stepPermissionGranted,
         notificationPermission.granted
@@ -78,6 +81,7 @@ class SettingsViewModel(
 
     fun setLightSensorEnabled(enabled: Boolean) = update { settingsRepository.setLightSensorEnabled(enabled) }
 
+    // dataDeleted flips to true so the screen can show "Data deleted" once
     fun deleteAllData() {
         viewModelScope.launch {
             habitRepository.deleteAllData()
@@ -89,6 +93,7 @@ class SettingsViewModel(
 
     fun refreshNotificationPermission() = notificationPermission.refresh()
 
+    // The "Run now" button: one-off WorkManager job, same check as the daily one
     fun runReminderCheckNow() = reminderScheduler.runNow()
 
     fun dataDeletedShown() {

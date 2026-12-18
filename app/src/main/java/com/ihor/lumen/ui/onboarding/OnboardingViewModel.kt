@@ -22,6 +22,7 @@ data class OnboardingUiState(
     val isSaving: Boolean = false
 )
 
+// First launch: pick some starter habits. Saving them is the very first "Create" in the app.
 class OnboardingViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val settingsRepository: SettingsRepository,
@@ -30,6 +31,7 @@ class OnboardingViewModel(
     private val clock: Clock = Clock.systemDefaultZone()
 ) : ViewModel() {
 
+    // Kept as an array of names in SavedStateHandle (plain strings are the safest thing to put in a Bundle)
     private val picks = savedStateHandle.getStateFlow(
         PICKS_KEY,
         StarterHabit.DEFAULT_PICKS.map { it.name }.toTypedArray()
@@ -64,6 +66,7 @@ class OnboardingViewModel(
 
     fun refreshStepPermission() = sensorRepository.refreshStepPermission()
 
+    // text() comes from the screen so the habit names are in the phone's language. The ViewModel has no Context.
     fun getStarted(text: (Int) -> String) {
         val chosen = picks.value.toSet()
         finish {
@@ -77,6 +80,7 @@ class OnboardingViewModel(
 
     fun skip() = finish {}
 
+    // Setting onboardingDone = true is what makes MainActivity crossfade over to the main app
     private fun finish(before: suspend () -> Unit) {
         if (isSaving.value) return
         isSaving.value = true

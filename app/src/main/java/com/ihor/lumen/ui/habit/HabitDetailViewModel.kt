@@ -19,6 +19,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 
+// Habit detail = the "Read" part of CRUD (plus Delete)
 class HabitDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: HabitRepository,
@@ -28,6 +29,7 @@ class HabitDetailViewModel(
 
     private val habitId: Long = checkNotNull(savedStateHandle.get<Long>(HABIT_ID_KEY))
     private val today = LocalDate.now(clock)
+    // Which month the calendar shows. Changing it makes the combine below run again
     private val requestedMonth = MutableStateFlow(YearMonth.from(today))
 
     val uiState: StateFlow<HabitDetailUiState> = combine(
@@ -56,6 +58,8 @@ class HabitDetailViewModel(
         if (calendar.canGoForward) requestedMonth.value = calendar.month.plusMonths(1)
     }
 
+    // After the delete, observeHabitDetail sends null, the state turns into isGone and the screen closes itself.
+    // So there's no separate "go back" event needed here.
     fun deleteHabit() {
         val habit = uiState.value.habit ?: return
         viewModelScope.launch { repository.deleteHabit(habit) }

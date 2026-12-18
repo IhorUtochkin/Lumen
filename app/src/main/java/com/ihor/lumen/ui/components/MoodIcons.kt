@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.ihor.lumen.R
 import com.ihor.lumen.data.model.Mood
 
+// The mood faces (sentiment icons from Material Symbols)
 @get:DrawableRes
 val Mood.drawableRes: Int
     get() = when (this) {

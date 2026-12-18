@@ -7,6 +7,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
+// What's typed into the form. The target is a String here because that's what the text field gives us,
+// it only becomes an Int when the habit is saved.
 data class HabitForm(
     val name: String = "",
     val icon: HabitIcon = HabitIcon.WATER,
@@ -16,6 +18,7 @@ data class HabitForm(
     val repeatDays: Set<DayOfWeek> = DayOfWeek.entries.toSet(),
     val reminderEnabled: Boolean = true
 ) {
+    // Returns every problem at once so all the error messages can show together
     fun validate(): Set<FormError> = buildSet {
         if (name.isBlank()) add(FormError.NAME_REQUIRED)
         if ((target.toIntOrNull() ?: 0) < 1) add(FormError.TARGET_INVALID)

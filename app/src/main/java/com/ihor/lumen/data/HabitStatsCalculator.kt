@@ -4,6 +4,8 @@ import com.ihor.lumen.data.model.Habit
 import com.ihor.lumen.data.model.HabitStats
 import java.time.LocalDate
 
+// Works out streaks and completion % from the daily totals. Plain Kotlin, no Android stuff,
+// which makes it easy to unit test (HabitStatsCalculatorTest).
 object HabitStatsCalculator {
 
     const val COMPLETION_WINDOW_DAYS = 30L
@@ -26,10 +28,13 @@ object HabitStatsCalculator {
         return amountsByDate.keys.filter { progress.isDone(it) }.toSet()
     }
 
+    // Walk backwards from today. If today isn't done yet we start from yesterday, because an
+    // unfinished today shouldn't break your streak until the day is actually over.
     private fun currentStreak(progress: Progress, start: LocalDate, today: LocalDate): Int {
         var day = if (progress.isDone(today)) today else today.minusDays(1)
         var streak = 0
         while (!day.isBefore(start)) {
+            // Days the habit isn't scheduled (e.g. weekends) are skipped, they don't count for or against you
             if (progress.isScheduled(day)) {
                 if (progress.isDone(day)) streak++ else break
             }
@@ -56,6 +61,8 @@ object HabitStatsCalculator {
         return best
     }
 
+    // % of scheduled days done in the last 30 days (or since the habit started, if that's later).
+    // Today only counts once it's done, so the % doesn't drop every morning.
     private fun completionRate(progress: Progress, start: LocalDate, today: LocalDate): Float {
         val windowStart = today.minusDays(COMPLETION_WINDOW_DAYS - 1)
         var day = if (start.isAfter(windowStart)) start else windowStart
@@ -74,8 +81,10 @@ object HabitStatsCalculator {
         return if (scheduled == 0) 0f else done.toFloat() / scheduled
     }
 
+    // coerceAtLeast(1) so a target of 0 can't count as "done" without any check-ins
     fun isDone(habit: Habit, amount: Int): Boolean = amount >= habit.dailyTarget.coerceAtLeast(1)
 
+    // Normally the day the habit was created, but older check-ins (e.g. imported or demo data) can push it earlier
     fun startDate(habit: Habit, amountsByDate: Map<LocalDate, Int>): LocalDate {
         val firstCheckIn = amountsByDate.keys.minByOrNull { it.toEpochDay() }
         return if (firstCheckIn != null && firstCheckIn.isBefore(habit.createdOn)) {

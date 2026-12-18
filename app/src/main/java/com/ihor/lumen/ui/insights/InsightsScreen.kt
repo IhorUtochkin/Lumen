@@ -37,6 +37,7 @@ import com.ihor.lumen.ui.components.Lumi
 import com.ihor.lumen.ui.components.MascotMessage
 import com.ihor.lumen.ui.components.MascotMood
 
+// Insights tab: completion %, best streak, number of check-ins, a chart and a list by habit
 @Composable
 fun InsightsScreen(
     onOpenHabit: (Long) -> Unit,
@@ -71,6 +72,7 @@ fun InsightsContent(
                 InsightsTitle(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 InsightsEmptyState(Modifier.weight(1f))
             }
+            // Landscape: stats and chart on the left, Lumi and the habit list on the right
             wide -> Column(Modifier.padding(innerPadding)) {
                 Row(
                     modifier = Modifier

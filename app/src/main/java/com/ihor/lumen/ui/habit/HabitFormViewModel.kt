@@ -21,6 +21,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
+// Used for both Add and Edit. A habitId in the route means editing, no habitId means a new habit.
 class HabitFormViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: HabitRepository,
@@ -61,6 +62,7 @@ class HabitFormViewModel(
 
     fun selectCategory(category: HabitCategory) = updateForm { it.copy(category = category) }
 
+    // Digits only, so the target can't be text or negative
     fun updateTarget(target: String) = updateForm { form ->
         form.copy(target = target.filter { it.isDigit() }.take(HabitForm.MAX_TARGET_DIGITS))
     }
@@ -75,13 +77,16 @@ class HabitFormViewModel(
 
     fun save() {
         val state = _uiState.value
+        // Ignore double taps on Save
         if (state.isLoading || state.isSaving || state.isFinished) return
+        // Errors only show after the first Save attempt, not while you're still typing
         if (state.form.validate().isNotEmpty()) {
             _uiState.update { it.copy(showErrors = true) }
             return
         }
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
+            // applyTo keeps the original id and created date, so editing a habit doesn't reset its history
             val existing = original
             if (existing == null) {
                 repository.addHabit(state.form.toNewHabit(createdOn = LocalDate.now(clock)))

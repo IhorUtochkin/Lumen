@@ -20,6 +20,7 @@ data class InsightsUiState(
     val habits: List<HabitInsight> = emptyList()
 )
 
+// Two kinds of chart depending on the period, the screen checks which one it got with `when`
 sealed interface InsightsChart {
     data class Days(val days: List<DayBar>, val habitCount: Int) : InsightsChart
     data class Months(val months: List<MonthBar>) : InsightsChart

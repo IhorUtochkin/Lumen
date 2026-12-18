@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ihor.lumen.R
 
+// Lumi with a speech bubble next to it (used on Insights)
 @Composable
 fun MascotMessage(mood: MascotMood, message: String, modifier: Modifier = Modifier) {
     Row(

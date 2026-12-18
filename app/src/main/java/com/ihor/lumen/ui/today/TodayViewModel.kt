@@ -26,6 +26,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+// The clock, the minute ticks and the sensor flows are constructor parameters so the unit tests
+// can pass in a fixed time and fake data.
 class TodayViewModel(
     private val repository: HabitRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
@@ -34,6 +36,9 @@ class TodayViewModel(
     lowLight: Flow<Boolean?> = flowOf(null)
 ) : ViewModel() {
 
+    // Every minute, work out today's date and part of day. Only when that changes (distinctUntilChanged)
+    // are the habits loaded again for the new day, which is how the screen rolls over at midnight.
+    // Habits, steps and light level are then combined into one state object for the UI.
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<TodayUiState> = moments
         .map { Moment(it.toLocalDate(), PartOfDay.of(it.toLocalTime())) }
@@ -51,9 +56,12 @@ class TodayViewModel(
             initialValue = TodayUiState()
         )
 
+    // The check-in that was just saved, so the screen can show "Check-in saved" with Undo
     private val _savedCheckIn = MutableStateFlow<CheckIn?>(null)
     val savedCheckIn: StateFlow<CheckIn?> = _savedCheckIn.asStateFlow()
 
+    // One tap on the tick. Already done -> clear today's check-ins (un-tick).
+    // Not done -> log whatever is left to reach the target (3 of 8 glasses done -> logs 5).
     fun toggleDone(item: HabitWithStats) {
         viewModelScope.launch {
             val today = LocalDate.now(clock)
@@ -78,6 +86,7 @@ class TodayViewModel(
         viewModelScope.launch { repository.deleteCheckIn(checkIn) }
     }
 
+    // Called once the snackbar has been shown, so it doesn't come back after a rotation
     fun savedCheckInShown() {
         _savedCheckIn.value = null
     }
@@ -88,6 +97,7 @@ class TodayViewModel(
         steps: Int?,
         lowLight: Boolean
     ): TodayUiState {
+        // Only habits scheduled for today (a Mon-Fri habit disappears at the weekend)
         val habits = all.filter { it.habit.isScheduledOn(moment.date) }
         val doneCount = habits.count { it.stats.doneToday }
         val allDone = habits.isNotEmpty() && doneCount == habits.size
@@ -102,12 +112,14 @@ class TodayViewModel(
             habits = habits,
             doneCount = doneCount,
             streakDays = streakDays,
+            // Lumi's face. Order matters: all done beats everything, then a dark room, then a long streak
             mood = when {
                 allDone -> MascotMood.CHEERING
                 lowLight && habits.isNotEmpty() -> MascotMood.SLEEPY
                 streakDays >= GLOWING_STREAK_DAYS -> MascotMood.GLOWING
                 else -> MascotMood.HAPPY
             },
+            // What Lumi says in the speech bubble
             message = when {
                 all.isEmpty() -> LumiMessage.NoHabits
                 habits.isEmpty() -> LumiMessage.RestDay

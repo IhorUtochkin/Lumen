@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.shareIn
 import java.time.Clock
 import java.time.LocalDate
 
+// Everything sensor-related the screens need. null usually means "switched off or no sensor"
 interface SensorRepository {
     val hasLightSensor: Boolean
     val hasStepCounter: Boolean
@@ -52,12 +53,16 @@ class DefaultSensorRepository(
 
     override val stepPermissionGranted: StateFlow<Boolean> = stepPermission.granted
 
+    // Only listen to the light sensor while it's switched on in Settings. flatMapLatest swaps between the real
+    // readings and null when that setting changes. shareIn lets the theme and the Settings screen share one
+    // sensor listener instead of registering two.
     override val lux: Flow<Float?> = settingsRepository.settings
         .map { it.lightSensorEnabled && lightSensor.isAvailable }
         .distinctUntilChanged()
         .flatMapLatest { active -> if (active) lightSensor.readings() else flowOf(null) }
         .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), replay = 1)
 
+    // scan() remembers the previous answer, which LightLevel needs for its two thresholds
     override val lowLight: Flow<Boolean?> = lux
         .scan(null as Boolean?) { wasLow, reading -> reading?.let { LightLevel.isLow(wasLow, it) } }
         .distinctUntilChanged()
@@ -68,12 +73,15 @@ class DefaultSensorRepository(
     ) { enabled, granted -> enabled && granted && stepCounter.isAvailable }
         .distinctUntilChanged()
 
+    // If the saved tally is from yesterday, today shows 0 until the next sensor reading comes in
     override val stepsToday: Flow<Int?> = combine(stepTracking, stepStore.tally) { tracking, tally ->
         if (tracking) tally?.takeIf { it.day == LocalDate.now(clock) }?.steps ?: 0 else null
     }.distinctUntilChanged()
 
     override fun refreshStepPermission() = stepPermission.refresh()
 
+    // Runs while the app is open (MainActivity starts it). Each reading updates today's tally and the step
+    // habit's check-in. The 2 second delay stops it writing to the database on every single step.
     override suspend fun trackSteps() {
         stepTracking
             .flatMapLatest { active -> if (active) stepCounter.counts() else emptyFlow() }

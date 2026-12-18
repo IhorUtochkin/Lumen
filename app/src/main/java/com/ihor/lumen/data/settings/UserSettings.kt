@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalTime
 
+// ADAPTIVE is the light sensor one: dark when the room is dark
 enum class ThemeMode {
     SYSTEM,
     LIGHT,
@@ -14,6 +15,7 @@ enum class ThemeMode {
         SYSTEM -> systemDark
         LIGHT -> false
         DARK -> true
+        // No light reading yet (or no sensor)? Then just follow the phone's own setting
         ADAPTIVE -> lowLight ?: systemDark
     }
 }
@@ -28,6 +30,7 @@ data class UserSettings(
     val lastReminderCheck: ReminderCheckResult? = null
 ) {
     companion object {
+        // 8pm by default, late enough in the day to catch anything you haven't done yet
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(20, 0)
     }
 }

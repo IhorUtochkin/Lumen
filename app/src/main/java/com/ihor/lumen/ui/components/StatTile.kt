@@ -15,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
+// Small stat box (icon, big number, label), used on habit detail and Insights
 @Composable
 fun StatTile(@DrawableRes icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
     Surface(

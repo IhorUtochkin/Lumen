@@ -5,6 +5,7 @@ import com.ihor.lumen.ui.components.MascotMood
 import java.time.LocalDate
 import java.time.LocalTime
 
+// Everything the Today screen needs to draw itself. The UI only reads this, it never changes it.
 data class TodayUiState(
     val isLoading: Boolean = true,
     val date: LocalDate? = null,
@@ -30,6 +31,7 @@ enum class PartOfDay {
     NIGHT;
 
     companion object {
+        // For the "Good morning / afternoon / evening" greeting
         fun of(time: LocalTime): PartOfDay = when (time.hour) {
             in 5..11 -> MORNING
             in 12..16 -> AFTERNOON
@@ -39,6 +41,7 @@ enum class PartOfDay {
     }
 }
 
+// The ViewModel only picks which message, the screen turns it into text from strings.xml (so it can be translated)
 sealed interface LumiMessage {
     data object NoHabits : LumiMessage
     data object RestDay : LumiMessage

@@ -42,14 +42,17 @@ import com.ihor.lumen.ui.navigation.AddHabitRoute
 import com.ihor.lumen.ui.navigation.LumenNavHost
 import com.ihor.lumen.ui.navigation.TopLevelDestination
 
+// The main app after onboarding: navigation bar or rail plus the NavHost
 @Composable
 fun LumenApp() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    // Hide the bar on inner screens (detail, form, camera) so they get the whole screen
     val showNavigation = currentDestination == null ||
         TopLevelDestination.entries.any { currentDestination.hasRoute(it.route::class) }
 
+    // Wide screens (600dp+, so phones in landscape and tablets) get a side rail instead of the bottom bar
     val useRail = currentWindowAdaptiveInfo().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val navigationState = rememberNavigationSuiteScaffoldState()
@@ -58,6 +61,8 @@ fun LumenApp() {
     }
 
     Surface(color = MaterialTheme.colorScheme.surface) {
+        // I used the Layout version so I could draw my own bar and rail: the normal NavigationSuiteScaffold
+        // draws the new short bar and has no room for the + button at the top of the rail.
         NavigationSuiteScaffoldLayout(
             navigationSuite = {
                 if (useRail) {
@@ -80,6 +85,7 @@ fun LumenApp() {
             },
             state = navigationState
         ) {
+            // Tell the screens how much space the bar/rail already covers, so they don't pad for it twice
             val navigationHidden = navigationState.currentValue == NavigationSuiteScaffoldValue.Hidden &&
                 !navigationState.isAnimating
             val coveredInsets = when {
@@ -89,6 +95,7 @@ fun LumenApp() {
             }
             LumenNavHost(
                 navController = navController,
+                // In landscape the + button lives in the rail, so Today doesn't need its own
                 showAddHabitButton = !useRail,
                 modifier = Modifier.consumeWindowInsets(coveredInsets)
             )
@@ -144,6 +151,8 @@ private fun LumenNavigationRail(
 private fun NavDestination?.isOn(destination: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
 
+// Normal tab behaviour: pop back to Today first so tabs don't pile up on the back stack,
+// and save/restore each tab's state so switching tabs keeps your scroll position.
 private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
     navigate(destination.route) {
         popUpTo(graph.findStartDestination().id) {

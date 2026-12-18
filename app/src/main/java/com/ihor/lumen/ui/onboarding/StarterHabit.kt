@@ -8,6 +8,7 @@ import com.ihor.lumen.data.model.HabitIcon
 import com.ihor.lumen.data.model.HabitTracking
 import java.time.LocalDate
 
+// The habits offered on the onboarding screen. Walk is the one that uses the step counter.
 enum class StarterHabit(
     @param:StringRes val nameRes: Int,
     @param:StringRes val unitRes: Int,
@@ -41,6 +42,7 @@ enum class StarterHabit(
     )
 
     companion object {
+        // Ticked by default so a new user can just press Get started
         val DEFAULT_PICKS: Set<StarterHabit> = setOf(DRINK_WATER, WALK, READ)
     }
 }

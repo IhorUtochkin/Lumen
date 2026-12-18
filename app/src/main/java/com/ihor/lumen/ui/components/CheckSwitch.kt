@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.ihor.lumen.R
 
+// M3 Switch with a tick in the thumb when it's on, same as the switch in the Figma components
 @Composable
 fun CheckSwitch(
     checked: Boolean,

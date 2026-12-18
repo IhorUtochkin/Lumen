@@ -22,10 +22,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 
+// Lumi's moods. GLOWING = long streak or a great week, CHEERING = everything done today,
+// SLEEPY = dark room (light sensor), SAD = the two delete dialogs.
 enum class MascotMood { HAPPY, GLOWING, CHEERING, SLEEPY, SAD }
 
+// Lumi is drawn in code on a Canvas (shapes copied from the Figma design), not loaded from an image,
+// so the moods can change and animate. It floats up and down and the glow pulses.
 @Composable
 fun Lumi(mood: MascotMood, modifier: Modifier = Modifier) {
+    // Sleepy and sad Lumi move slower and bob less
     val calm = mood == MascotMood.SLEEPY || mood == MascotMood.SAD
     val motion = rememberInfiniteTransition(label = "lumi")
     val float by motion.animateFloat(
@@ -61,6 +66,7 @@ fun Lumi(mood: MascotMood, modifier: Modifier = Modifier) {
     }
 }
 
+// All the coordinates below come from a 160x160 frame in Figma and get scaled to whatever size Lumi is drawn at
 private const val ARTBOARD = 160f
 
 private val Body = Color(0xFF424178)

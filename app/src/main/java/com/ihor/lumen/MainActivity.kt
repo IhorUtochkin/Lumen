@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Count steps only while the app is on screen. repeatOnLifecycle(STARTED) cancels this when
+        // the app goes to the background, so the step sensor isn't left running.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.trackSteps()
@@ -36,10 +38,12 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
+            // System / Light / Dark / Adaptive. Adaptive goes dark when the light sensor says the room is dark
             val darkTheme = state.themeMode.isDark(
                 systemDark = isSystemInDarkTheme(),
                 lowLight = state.lowLight
             )
+            // Redo edge-to-edge when the theme flips, so the status bar icons stay readable (dark on light, light on dark)
             DisposableEffect(darkTheme) {
                 enableEdgeToEdge(
                     statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
@@ -48,6 +52,8 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             LumenTheme(darkTheme = darkTheme) {
+                // Wait until DataStore has loaded, otherwise onboarding would flash up for a split second on every launch.
+                // Onboarding isn't a nav destination on purpose: once it's done you can't press Back into it.
                 if (!state.isLoading) {
                     Crossfade(targetState = state.onboardingDone, label = "onboarding") { onboardingDone ->
                         if (onboardingDone) LumenApp() else OnboardingScreen()
@@ -57,6 +63,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // The user might have allowed the activity permission in the phone's Settings, so check again when we come back
     override fun onResume() {
         super.onResume()
         viewModel.refreshStepPermission()

@@ -70,6 +70,8 @@ import com.ihor.lumen.ui.components.formatNumber
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+// Every screen is split in two: TodayScreen gets the ViewModel and its state, TodayContent just draws.
+// That way the UI tests can give TodayContent any state they want without a real database.
 @Composable
 fun TodayScreen(
     showAddHabitButton: Boolean,
@@ -85,6 +87,7 @@ fun TodayScreen(
     val savedMessage = stringResource(R.string.snackbar_check_in_saved)
     val undoLabel = stringResource(R.string.action_undo)
 
+    // After a tick, show "Check-in saved" with Undo. Pressing Undo deletes that check-in again
     LaunchedEffect(savedCheckIn) {
         val checkIn = savedCheckIn ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
@@ -122,8 +125,11 @@ fun TodayContent(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
+    // Landscape (or any wide screen): summary on the left, habit list on the right
     val wide = currentWindowAdaptiveInfo().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    // Confetti only when the LAST habit gets ticked, not every time the screen opens with everything already done,
+    // so it compares with the previous counts.
     var confetti by remember { mutableIntStateOf(0) }
     var lastCounts by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     LaunchedEffect(state.doneCount, state.totalCount) {
@@ -149,6 +155,7 @@ fun TodayContent(
             }
         ) { innerPadding ->
             when {
+                // Draw nothing for the split second while Room loads, so the empty state doesn't flash up
                 state.isLoading -> Unit
                 !state.hasHabits -> Column(Modifier.padding(innerPadding)) {
                     TodayHeader(state, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -200,6 +207,7 @@ fun TodayContent(
                 }
             }
         }
+        // Drawn on top of everything, outside the Scaffold
         ConfettiBurst(trigger = confetti, modifier = Modifier.matchParentSize())
     }
 }
@@ -229,6 +237,7 @@ private fun HabitList(
         if (state.habits.isNotEmpty()) {
             item(key = "header") { HabitsHeader(state) }
         }
+        // key = habit id, so Compose knows which card is which when the list changes
         items(state.habits, key = { it.habit.id }) { item ->
             HabitCard(
                 item = item,
@@ -283,6 +292,7 @@ private fun StreakPill(days: Int) {
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 12.dp, vertical = 8.dp)
+            // TalkBack reads the whole pill as one sentence instead of an icon and a number
             .semantics(mergeDescendants = true) { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -454,6 +464,7 @@ private fun TodayEmptyState(modifier: Modifier = Modifier) {
     }
 }
 
+// Turns the ViewModel's message into text. pluralStringResource picks the right wording for 1 vs more habits
 @Composable
 private fun lumiMessage(message: LumiMessage): String = when (message) {
     LumiMessage.NoHabits -> stringResource(R.string.lumi_no_habits)
@@ -464,6 +475,7 @@ private fun lumiMessage(message: LumiMessage): String = when (message) {
     LumiMessage.AllDone -> stringResource(R.string.lumi_all_done)
 }
 
+// Date in the phone's own format (day before month in Ireland, month before day in the US)
 @Composable
 private fun formatDate(date: LocalDate): String {
     val locale = LocalConfiguration.current.locales[0]

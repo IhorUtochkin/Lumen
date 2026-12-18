@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.time.LocalTime
 
+// One factory that knows how to build every ViewModel and hands it what it needs from the AppContainer.
+// createSavedStateHandle() gives the ViewModel the route arguments plus anything it saved before (rotation, process death).
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
@@ -83,6 +85,7 @@ object AppViewModelProvider {
 fun CreationExtras.lumenApplication(): LumenApplication =
     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as LumenApplication
 
+// The form and the detail screen show the reminder time, so they get it as a Flow from Settings
 private fun CreationExtras.reminderTimes(): Flow<LocalTime> =
     lumenApplication().container.settingsRepository.settings
         .map { it.reminderTime }

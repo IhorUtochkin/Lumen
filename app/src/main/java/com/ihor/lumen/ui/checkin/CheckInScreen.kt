@@ -87,12 +87,15 @@ fun CheckInScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    // The camera lives as long as this screen. lensFacing is rememberSaveable so the chosen camera survives rotation
     val camera = remember { CheckInCamera() }
     val cameraStatus by camera.status.collectAsStateWithLifecycle()
     val surfaceRequest by camera.surfaceRequest.collectAsStateWithLifecycle()
     var lensFacing by rememberSaveable { mutableIntStateOf(CameraSelector.LENS_FACING_BACK) }
     var isCapturing by remember { mutableStateOf(false) }
 
+    // Camera permission flow: ask once when the screen opens. If the user says no, show an "Allow camera" button.
+    // If Android won't show the popup any more (denied too often), that button opens the app's settings instead.
     var hasPermission by remember { mutableStateOf(context.hasCameraPermission()) }
     var askedForPermission by rememberSaveable { mutableStateOf(false) }
     var denials by rememberSaveable { mutableIntStateOf(0) }
@@ -106,6 +109,7 @@ fun CheckInScreen(
         ActivityResultContracts.PickVisualMedia()
     ) { uri -> uri?.let { viewModel.importPhoto(it.toString()) } }
 
+    // Coming back from the phone's settings, check again in case the camera was allowed there
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasPermission = context.hasCameraPermission()
     }
@@ -115,6 +119,7 @@ fun CheckInScreen(
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
+    // Saved (or the habit was deleted in the meantime) -> close the screen
     LaunchedEffect(state.isFinished, state.isGone) {
         if (state.isFinished || state.isGone) onClose()
     }
@@ -126,6 +131,8 @@ fun CheckInScreen(
         }
     }
 
+    // Only run the camera while there's no photo yet, the preview stops once a photo is taken.
+    // Switching lens changes lensFacing, which restarts this effect with the other camera.
     if (hasPermission && state.habit != null && state.photoPath == null) {
         LaunchedEffect(lensFacing, lifecycleOwner) {
             camera.bind(context.applicationContext, lifecycleOwner, lensFacing)
@@ -156,6 +163,7 @@ fun CheckInScreen(
         onSave = viewModel::save,
         onMoodSelect = viewModel::selectMood,
         onNoteChange = viewModel::updateNote,
+        // isCapturing stops a double tap on the shutter from taking two photos
         onTakePhoto = {
             if (!isCapturing) {
                 isCapturing = true
@@ -171,6 +179,7 @@ fun CheckInScreen(
             }
         },
         onRetake = viewModel::removePhoto,
+        // Photo Picker: choose a gallery photo without the app needing any storage permission
         onPickPhoto = {
             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         },
@@ -196,6 +205,7 @@ fun CheckInScreen(
             }
         },
         snackbarHostState = snackbarHostState,
+        // The live preview is passed in as a slot, so the UI tests can run CheckInContent without a real camera
         viewfinder = { viewfinderModifier ->
             surfaceRequest?.let { request ->
                 CameraXViewfinder(
@@ -275,6 +285,7 @@ fun CheckInContent(
         }
     ) { innerPadding ->
         if (habit == null) return@Scaffold
+        // Landscape: three columns (preview | camera buttons | mood and note). Portrait: everything in one scrolling column
         if (wide) {
             Row(
                 modifier = Modifier

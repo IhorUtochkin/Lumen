@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+// A runtime permission as a StateFlow, so the UI can react when it changes (e.g. after allowing it in Settings)
 interface PermissionStatus {
     val granted: StateFlow<Boolean>
 
@@ -32,8 +33,10 @@ class AppPermission(
             ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 }
 
+// Step counting needs this from Android 10. Before that there was no permission for it, hence null
 fun activityRecognitionPermission(): String? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Manifest.permission.ACTIVITY_RECOGNITION else null
 
+// Notifications only need to be asked for from Android 13
 fun postNotificationsPermission(): String? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.POST_NOTIFICATIONS else null

@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
 
+// The only way the UI gets to the database. ViewModels depend on this interface, not on Room,
+// so in the unit tests FakeHabitRepository can be used instead.
+// The observe... functions return Flows, so screens update by themselves when the data changes.
 interface HabitRepository {
 
     fun observeHabitsWithStats(today: LocalDate): Flow<List<HabitWithStats>>

@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.emptyFlow
 
+// Small interfaces over the real sensors so tests can feed in fake readings
+// (the emulator doesn't even have a step counter)
 interface LightSensor {
     val isAvailable: Boolean
 
@@ -40,9 +42,15 @@ class AndroidStepCounter(context: Context) : StepCounter {
 
     override val isAvailable: Boolean get() = sensor != null
 
+    // TYPE_STEP_COUNTER gives the total steps since the phone was last rebooted, not today's steps.
+    // StepTally turns that into "steps today".
     override fun counts(): Flow<Long> = sensorValues(sensorManager, sensor) { it.values[0].toLong() }
 }
 
+// Turns the old callback-style SensorEventListener into a Flow (callbackFlow).
+// The listener is only registered while something collects the Flow, and awaitClose unregisters it
+// when they stop, so the sensor isn't left on draining the battery.
+// conflate() at the end = if readings come in faster than we use them, just keep the newest.
 private fun <T> sensorValues(
     sensorManager: SensorManager?,
     sensor: Sensor?,

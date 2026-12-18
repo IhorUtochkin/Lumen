@@ -17,6 +17,7 @@ class AndroidReminderNotifier(private val context: Context) : ReminderNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
 
+    // The channel name is what the user sees for Lumen in the phone's notification settings
     fun createChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
             .setName(context.getString(R.string.reminder_channel_name))
@@ -27,6 +28,7 @@ class AndroidReminderNotifier(private val context: Context) : ReminderNotifier {
 
     override fun showReminder(habitNames: List<String>) {
         if (!canNotify()) return
+        // Tapping the notification opens the app. Android 12+ makes you choose FLAG_IMMUTABLE or FLAG_MUTABLE
         val openApp = PendingIntent.getActivity(
             context,
             0,
@@ -45,6 +47,7 @@ class AndroidReminderNotifier(private val context: Context) : ReminderNotifier {
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .build()
+        // The permission could be switched off between the check and here, so don't crash if it is
         try {
             manager.notify(NOTIFICATION_ID, notification)
         } catch (_: SecurityException) {
@@ -52,6 +55,7 @@ class AndroidReminderNotifier(private val context: Context) : ReminderNotifier {
         }
     }
 
+    // Android 13+ needs the POST_NOTIFICATIONS permission. Older versions just need notifications switched on
     private fun canNotify(): Boolean {
         val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==

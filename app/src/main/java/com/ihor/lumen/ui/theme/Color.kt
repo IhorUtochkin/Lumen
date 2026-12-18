@@ -2,6 +2,8 @@ package com.ihor.lumen.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+// Colours exported from Material Theme Builder, generated from the amber seed colour picked in the design stage.
+// They're the same values as the Figma colour variables, so the app matches the wireframes.
 val primaryLight = Color(0xFF7A590C)
 val onPrimaryLight = Color(0xFFFFFFFF)
 val primaryContainerLight = Color(0xFFFFDEA5)

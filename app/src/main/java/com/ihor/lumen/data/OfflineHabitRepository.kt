@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 
+// Room version of HabitRepository. "Offline" because everything stays on the phone, there's no server.
 class OfflineHabitRepository(
     private val habitDao: HabitDao,
     private val checkInDao: CheckInDao,
@@ -34,6 +35,8 @@ class OfflineHabitRepository(
         }
 
     override fun observeHabitHistories(): Flow<List<HabitHistory>> =
+        // Two Flows from Room joined together: the habits, and the per-day totals (summed in SQL).
+        // If either table changes this runs again and every screen watching it gets the new list.
         combine(habitDao.observeAll(), checkInDao.observeDailyTotals()) { habits, totals ->
             val totalsByHabit = totals.groupBy { it.habitId }
             habits.map { habit ->
@@ -49,6 +52,7 @@ class OfflineHabitRepository(
     override fun observeHabitDetail(id: Long, today: LocalDate): Flow<HabitDetail?> =
         habitDao.observeWithCheckIns(id).map { relation ->
             relation?.let {
+                // Add up the check-ins per day (2 glasses + 3 glasses = 5 for that day)
                 val amounts = it.checkIns
                     .groupingBy { checkIn -> checkIn.date }
                     .fold(0) { sum, checkIn -> sum + checkIn.amount }
@@ -74,6 +78,7 @@ class OfflineHabitRepository(
     override suspend fun updateHabit(habit: Habit) = habitDao.update(habit)
 
     override suspend fun deleteHabit(habit: Habit) {
+        // Get the photo paths first: once the habit row is deleted, CASCADE removes its check-ins too and the paths are gone
         val photos = checkInDao.photoPaths(habit.id)
         habitDao.delete(habit)
         deletePhotos(photos)
@@ -92,6 +97,8 @@ class OfflineHabitRepository(
         deletePhotos(photos)
     }
 
+    // Called by the step counter. Each step habit gets one check-in per day (fromSensor = true) that
+    // is updated as the count goes up, instead of adding a new row every few steps.
     override suspend fun syncSteps(date: LocalDate, steps: Int, loggedAt: Instant) {
         habitDao.stepHabits().forEach { habit ->
             val existing = checkInDao.sensorCheckIn(habit.id, date)
@@ -107,6 +114,7 @@ class OfflineHabitRepository(
 
     override suspend fun deleteAllData() {
         habitDao.deleteAll()
+        // Deleting files is blocking, so do it off the main thread
         withContext(ioDispatcher) { photoStore.deleteAll() }
     }
 

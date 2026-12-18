@@ -267,6 +267,8 @@ private data class BarSpec(
     val description: String
 )
 
+// Turns the chart data into bars. The week view shows a number on each bar; the month view has ~30 bars,
+// so only every 7th day gets a label, otherwise they'd overlap.
 @Composable
 private fun chartBars(chart: InsightsChart): List<BarSpec> {
     val locale = currentLocale()
@@ -292,6 +294,7 @@ private fun chartBars(chart: InsightsChart): List<BarSpec> {
                     },
                     highlight = day.isToday,
                     empty = day.isFuture,
+                    // Each bar gets its own TalkBack description, since a screen reader can't "see" how tall a bar is
                     description = if (day.isFuture) {
                         stringResource(R.string.insights_bar_upcoming, date)
                     } else {

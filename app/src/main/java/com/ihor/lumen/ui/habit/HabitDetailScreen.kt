@@ -93,6 +93,7 @@ fun HabitDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Habit deleted (or it doesn't exist) -> go back automatically
     LaunchedEffect(state.isGone) {
         if (state.isGone) onBack()
     }
@@ -173,6 +174,7 @@ fun HabitDetailContent(
     ) { innerPadding ->
         if (habit == null || calendar == null) return@Scaffold
         val today = state.today ?: return@Scaffold
+        // Landscape: details on the left, calendar on the right, and "Check in" as a floating button
         if (wide) {
             Row(
                 modifier = Modifier
@@ -405,6 +407,7 @@ private fun CheckInRow(habit: Habit, checkIn: CheckIn, today: LocalDate) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // TalkBack reads the whole row (when, how much, note) as one item
             .semantics(mergeDescendants = true) {}
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -423,6 +426,7 @@ private fun CheckInRow(habit: Habit, checkIn: CheckIn, today: LocalDate) {
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiaryContainer
                 )
+                // Coil loads the photo file in the background. The image icon behind it shows while it loads or if the file is missing
                 AsyncImage(
                     model = File(checkIn.photoPath),
                     contentDescription = stringResource(R.string.cd_check_in_photo),
@@ -458,6 +462,7 @@ private fun CheckInRow(habit: Habit, checkIn: CheckIn, today: LocalDate) {
     }
 }
 
+// Delete confirmation with a sad Lumi. If there's a streak, it says how many days you'd lose
 @Composable
 private fun DeleteHabitDialog(
     habitName: String,

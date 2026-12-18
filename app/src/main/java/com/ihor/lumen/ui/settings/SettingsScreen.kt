@@ -82,6 +82,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
+// Settings tab: theme, reminders, sensors and "delete all data". Each section is its own composable further down.
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -95,6 +96,7 @@ fun SettingsScreen(
         permission = postNotificationsPermission(),
         onResult = viewModel::refreshNotificationPermission
     )
+    // Notifications can be switched off in the phone's settings while we're away, so check again when we come back
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshNotificationPermission()
         onPauseOrDispose {}
@@ -108,6 +110,7 @@ fun SettingsScreen(
     SettingsContent(
         state = state,
         onThemeModeChange = viewModel::setThemeMode,
+        // Turning reminders on also asks for the notification permission if we don't have it yet (Android 13+)
         onRemindersChange = { enabled ->
             viewModel.setRemindersEnabled(enabled)
             if (enabled && !state.notificationsGranted) requestNotifications()
@@ -220,6 +223,7 @@ fun SettingsContent(
         }
     }
 
+    // Dialogs are shown and hidden with a boolean. showTimePicker is rememberSaveable, so the dialog stays open on rotation
     if (showTimePicker) {
         ReminderTimeDialog(
             initial = settings.reminderTime,
@@ -349,6 +353,7 @@ private fun RemindersSection(
     )
     SettingsItem(
         icon = R.drawable.ic_sync,
+        // The WorkManager row: when the background check last ran, plus the "Run now" button
         title = stringResource(R.string.settings_background_check),
         supporting = backgroundCheckText(settings.lastReminderCheck),
         trailing = {
@@ -367,6 +372,7 @@ private fun SensorsSection(
     onAllowStepCounter: () -> Unit
 ) {
     val settings = state.settings
+    // Each case gets its own text: no sensor (like the emulator), switched off, needs permission, or the live count
     val stepsOn = state.hasStepCounter && settings.stepCounterEnabled
     val needsPermission = stepsOn && !state.stepPermissionGranted
     SectionHeader(R.string.settings_sensors)
@@ -413,6 +419,7 @@ private fun SensorsSection(
     )
 }
 
+// For Adaptive it shows the live lux reading, so you can actually see why the theme changed
 @Composable
 private fun themeCaption(state: SettingsUiState): String {
     val settings = state.settings
@@ -531,6 +538,7 @@ private fun ReminderTimeDialog(
     val pickerState = rememberTimePickerState(
         initialHour = initial.hour,
         initialMinute = initial.minute,
+        // Follow the phone's 12h / 24h setting
         is24Hour = DateFormat.is24HourFormat(context)
     )
     var displayMode by rememberSaveable(stateSaver = DisplayModeSaver) {
@@ -568,6 +576,7 @@ private fun ReminderTimeDialog(
     }
 }
 
+// rememberSaveable can't save TimePickerDisplayMode by itself, so it's stored as a Boolean
 private val DisplayModeSaver = Saver<TimePickerDisplayMode, Boolean>(
     save = { it == TimePickerDisplayMode.Input },
     restore = { input -> if (input) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker }

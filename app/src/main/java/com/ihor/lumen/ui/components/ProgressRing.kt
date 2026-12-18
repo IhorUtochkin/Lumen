@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ihor.lumen.R
 
+// The big "3/5" ring on Today: a grey track arc plus a coloured progress arc. animateFloatAsState makes it fill smoothly
 @Composable
 fun ProgressRing(done: Int, total: Int, modifier: Modifier = Modifier) {
     val target = if (total == 0) 0f else done.toFloat() / total

@@ -52,6 +52,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+// Numbers roll up (or down) when they change instead of just swapping, e.g. the step count and the streak
 @Composable
 fun RollingNumber(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     var previous by remember { mutableStateOf(text) }
@@ -79,6 +80,7 @@ fun RollingNumber(text: String, style: TextStyle, color: Color, modifier: Modifi
 
 private fun numberIn(text: String): Long = text.filter(Char::isDigit).take(18).toLongOrNull() ?: 0L
 
+// Lumi's message fades in word by word, like it's being said
 @Composable
 fun RevealText(
     text: String,
@@ -115,6 +117,8 @@ private class ConfettiPiece(
     val color: Int
 )
 
+// Confetti for finishing all of today's habits. Changing `trigger` starts a new burst,
+// and Random(trigger) gives each burst its own pattern.
 @Composable
 fun ConfettiBurst(trigger: Int, modifier: Modifier = Modifier) {
     if (trigger == 0) return
@@ -166,6 +170,7 @@ fun ConfettiBurst(trigger: Int, modifier: Modifier = Modifier) {
 private const val CONFETTI_MILLIS = 1800
 private val ConfettiGold = Color(0xFFFFD978)
 
+// Fades the top and bottom edges of a scrolling list so the content fades out instead of being cut off
 fun Modifier.fadingEdges(state: ScrollableState, length: Dp = 24.dp): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
@@ -197,6 +202,7 @@ fun Modifier.fadingEdges(state: ScrollableState, length: Dp = 24.dp): Modifier =
 fun Modifier.fadingVerticalScroll(state: ScrollState = rememberScrollState()): Modifier =
     fadingEdges(state).verticalScroll(state)
 
+// Used by the habit form: fields with an error shake left and right
 class ShakeState {
     val offset = Animatable(0f)
 
@@ -217,6 +223,7 @@ class ShakeState {
 fun Modifier.shake(state: ShakeState, active: Boolean = true): Modifier =
     if (!active) this else graphicsLayer { translationX = state.offset.value * density }
 
+// Points around a circle, for the little sparks around the tick button
 internal fun sparkPoint(center: Offset, index: Int, count: Int, radius: Float): Offset {
     val angle = 2.0 * PI * (index + 0.5) / count
     return Offset(center.x + radius * cos(angle).toFloat(), center.y + radius * sin(angle).toFloat())

@@ -17,11 +17,13 @@ import java.io.IOException
 import java.time.Instant
 import java.time.LocalTime
 
+// Settings saved with Preferences DataStore (a small key-value file). Room would be overkill for a few switches.
 class DataStoreSettingsRepository(
     private val dataStore: DataStore<Preferences>
 ) : SettingsRepository {
 
     override val settings: Flow<UserSettings> = dataStore.data
+        // If the file can't be read, fall back to the defaults instead of crashing
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
         .map { it.toSettings() }
         .distinctUntilChanged()
@@ -32,6 +34,7 @@ class DataStoreSettingsRepository(
 
     override suspend fun setRemindersEnabled(enabled: Boolean) = edit { it[REMINDERS_ENABLED] = enabled }
 
+    // Stored as minutes since midnight (20:00 = 1200), simpler than saving a time string
     override suspend fun setReminderTime(time: LocalTime) = edit {
         it[REMINDER_MINUTE_OF_DAY] = time.hour * MINUTES_PER_HOUR + time.minute
     }
